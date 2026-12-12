@@ -21,13 +21,15 @@ let pw;
 const PLUGIN = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 try { pw = await import('playwright'); } catch { console.error(`Playwright is missing. Run once: npm install --prefix "${PLUGIN}" && npx --prefix "${PLUGIN}" playwright install chromium`); process.exit(2); }
 
+const roots = files.filter((f) => !/^https?:\/\//.test(f)).map((f) => path.dirname(path.resolve(f)) + path.sep);
 const server = http.createServer((req, res) => {
-  const f = decodeURIComponent(req.url.split('?')[0].split('#')[0]);
-  if (!fs.existsSync(f)) return res.writeHead(404).end();
+  const f = path.resolve(decodeURIComponent(req.url.split('?')[0].split('#')[0]));
+  if (!roots.some((r) => f.startsWith(r)) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return res.writeHead(404).end();
   const types = { '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2' };
   res.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'text/html', 'content-security-policy': 'sandbox allow-scripts allow-popups allow-forms allow-modals' });
   res.end(fs.readFileSync(f));
-}).listen(0);
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const port = server.address().port;
 const browser = await pw.chromium.launch(browserArgs ? { args: browserArgs.split(' ') } : {});
 let failed = 0;

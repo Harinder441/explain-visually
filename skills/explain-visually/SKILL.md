@@ -53,7 +53,6 @@ Its `<meta name="lesson:*">` tags say what the form is for and what to edit. The
 ## Page rules
 
 - Self-contained: inline CSS and JS, no CDN. `localStorage`, downloads and the clipboard throw in sandboxed viewers, so don't rely on them.
-- Some viewers inject `window.hos` (page storage, questions, feedback). Never assume it: write `const hos = window.hos;` and guard every call, `hos?.storage.set(…)`, `hos ? hos.ask(…) : fallback`.
 
 ## A PM feature review
 

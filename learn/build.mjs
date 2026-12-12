@@ -45,13 +45,29 @@ const card = (it) => `<button class="card" data-id="${esc(it.id)}" data-job="${e
 <div class="cn">${esc(it.concept)}</div><div class="use"><b>Use for</b> ${esc(it.use)}</div></div></button>`;
 const used = JOBS.filter((j) => items.some((it) => it.job === j));
 const FLOW = [
-  ['You ask', 'In Claude Code: <q>explain visually why Promise.all is faster than awaiting one by one</q>. The skill matches on "explain visually".'],
-  ['Facts first', 'Claude reads the real code or docs before drawing anything, and labels each claim: <i class="lb r">reproduced</i> <i class="lb c">code-inferred</i> <i class="lb u">unverified</i>.'],
-  ['Pick the form', 'The question is "X vs Y", so the job is <b>Compare</b>. Two forms do that job; for two ways of doing the same work on one clock it picks <b>Split race</b>.'],
-  ['Copy, edit LESSON', 'It copies <code>learn/templates/split.html</code> next to your project and rewrites only <code>const LESSON = {…}</code>. The drawing code stays as it is.'],
-  ['Check', '<code>node learn/check.mjs &lt;page&gt; --shots shots/</code> renders it at 1440 and 390 px and in a sandboxed frame. It must print <code>ok</code>: no page errors, not blank, no phone overflow.'],
-  ['The lesson', 'You get one self-contained HTML file, a stepper and a recall card at the end. <a class="lnk" href="templates/split.html" target="_blank" rel="noopener">Open the Split race lesson ↗</a>'],
+  ['You ask', `<div class="sys">Claude Code · ~/code/dashboard</div><div class="bubble">explain visually why my dashboard loads faster with Promise.all</div>
+<div class="sys">● Skill matched: <b>explain-visually</b> (plugin) · trigger "explain visually"</div><div class="sys">Its first rule: get the facts right before drawing anything.</div>`],
+  ['Facts first', `<div class="sys">It reads your code and the docs first. Every claim gets a label.</div>
+<div class="fact"><i class="lb c">code-inferred</i><span><code>loadDashboard()</code> awaits <code>getUser</code>, <code>getPosts</code> and <code>getWeather</code> one after another.</span></div>
+<div class="fact"><i class="lb r">from docs</i><span><code>Promise.all</code> waits for all of them at once and rejects as soon as one rejects (MDN).</span></div>
+<div class="fact"><i class="lb u">your model</i><span>"Promise.all makes the calls faster." The lesson sharpens it: each call takes as long as before; only the waiting overlaps.</span></div>`],
+  ['Pick the form', `<div class="sys">"X vs Y" → the job is <b>Compare</b>. Two forms do that job; tap one.</div><div class="pick" id="pick"></div><div class="why" id="why"></div>`],
+  ['Copy, edit LESSON', `<div class="sys">cp learn/templates/split.html → <code>./2026-12-12-learn-promise-all.html</code>, then it rewrites only <code>const LESSON</code>. The drawing code stays as it is.</div>
+<pre class="diff"><span class="dim">const LESSON = {</span>
+<span class="del">-  title: 'Three API calls. Why does one version take twice as long?',</span>
+<span class="add">+  title: 'Your dashboard: three calls, one wait or three?',</span>
+<span class="del">-  code: ['const shop  = await getShop();', …],</span>
+<span class="add">+  code: ['const user  = await getUser();', 'const posts = await getPosts();', 'const wx = await getWeather();'],</span>
+<span class="del">-  bars: [{ label: 'getShop', start: 0, dur: 300 }, …],</span>
+<span class="add">+  bars: [{ label: 'getUser', start: 0, dur: 300 }, { label: 'getPosts', start: 300, dur: 500 }, …],  <span class="dim">// ≈ illustrative times</span></span>
+<span class="dim">};</span></pre>`],
+  ['Check', `<div class="sys">The page must pass before you see it.</div><div class="term" id="term"></div><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="rerun">Run again</button></div>`],
+  ['The lesson', `<div class="sys">One self-contained HTML file with a stepper and a recall card. Below is the Split race form with its own sample; your copy shows your three calls.</div>
+<div class="embed"><iframe title="Split race lesson" src="templates/split.html" loading="lazy"></iframe></div><a class="lnk" href="templates/split.html" target="_blank" rel="noopener">Open it full size ↗</a>`],
 ];
+const PICK = { split: ['Split race', 'Two approaches to the same job on one stage and one clock.', 'Chosen: "await one by one" vs "Promise.all" is the same three calls on one timeline.'],
+  transform: ['Transform', 'One structure changing shape under two operations.', 'Not this time: nothing changes shape here; the question is about time.'] };
+const TERM = ['$ node learn/check.mjs 2026-12-12-learn-promise-all.html --shots shots/', '  1440 × 900 … rendered, 0 page errors', '  390 × 844  … rendered, 0 page errors, overflow 0 px', '  sandboxed frame … not blank', 'ok   2026-12-12-learn-promise-all.html · 6 steps'];
 const CMDS = [['Add the marketplace', `/plugin marketplace add ${REPO}`], ['Install the plugin', '/plugin install explain-visually@explain-visually'], ['Then ask', 'explain visually how DNS finds example.com']];
 
 const html = `<!doctype html>
@@ -67,6 +83,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:po
 .logo small{font-weight:400;color:var(--mu);font-size:12px}
 .tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}.tabs button{background:none;border:1px solid transparent;border-radius:99px;padding:5px 12px;font-size:13.5px;color:var(--tx2)}
 .tabs button.on{border-color:var(--bd);background:var(--s2);color:var(--tx)}
+.inst{background:var(--ac);color:#0b0d11;border:0;border-radius:99px;padding:6px 14px;font-weight:600;font-size:13.5px}
 .gh{font-size:13.5px;color:var(--tx2);border:1px solid var(--bd);border-radius:99px;padding:5px 12px}
 .page{max-width:1240px;margin:0 auto;padding:32px 24px 70px}.hidden{display:none!important}
 .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);font-weight:600}
@@ -95,19 +112,26 @@ dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px 12px;font-size:
 .note{font-size:12.5px;color:var(--mu)}
 .flowsteps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.flowsteps button{background:none;border:1px solid var(--bd);border-radius:99px;padding:4px 11px;font-size:13px;color:var(--tx2)}
 .flowsteps button.on{border-color:var(--ac);color:var(--tx);background:rgb(122 162 247 / .12)}.flowsteps button.done{color:var(--ok)}
-.stage{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:22px;min-height:150px;font-size:16px;max-width:820px}
+.stage{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;min-height:220px;font-size:15px;max-width:820px}
 .stage q{color:var(--tx);background:#232a38;border-radius:10px;padding:2px 8px}.lnk{color:var(--ac);font-weight:600}
 .lb{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;padding:1px 7px;border-radius:99px}.lb.r{background:rgb(158 206 106 / .16);color:var(--ok)}.lb.c{background:rgb(122 162 247 / .16);color:var(--ac)}.lb.u{background:rgb(224 175 104 / .16);color:var(--amb)}
+.sys{font-size:14px;color:var(--mu);margin:8px 0}.sys b{color:var(--tx)}.bubble{background:#232a38;border-radius:12px 12px 12px 3px;padding:10px 13px;max-width:560px;margin:6px 0}
+.fact{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--bd);font-size:14.5px}.fact:last-child{border:0}.fact .lb{white-space:nowrap;margin-top:2px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.pick button{background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;text-align:left}
+.pick button.on{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}.pick b{display:block}.pick span{font-size:13px;color:var(--tx2)}.why{margin-top:10px;font-size:14px;color:var(--tx2)}
+pre.diff{background:#0b0d11;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:12.5px;overflow-x:auto;line-height:1.55;margin:8px 0 0}.add{color:var(--ok)}.del{color:#f7768e}.dim{color:var(--mu)}
+.term{background:#07080b;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font:12.5px/1.6 ui-monospace,Menlo,monospace;min-height:120px;white-space:pre-wrap;overflow-wrap:anywhere}
+.embed{position:relative;border:1px solid var(--bd);border-radius:10px;overflow:hidden;height:420px;margin:8px 0}.embed iframe{border:0;width:100%;height:100%}
 .nextbar{display:flex;justify-content:space-between;margin-top:14px;gap:8px;max-width:820px}
-.cmd{display:flex;gap:8px;align-items:stretch;margin:6px 0 14px;max-width:820px}.cmd pre{flex:1;min-width:0;margin:0;background:#0b0d11;border:1px solid var(--bd);border-radius:9px;padding:10px 12px;overflow-x:auto;user-select:all}
+.cmd{display:flex;gap:8px;align-items:stretch;margin:6px 0 14px;max-width:820px}.cmd pre{flex:1;min-width:0;margin:0;background:#0b0d11;border:1px solid var(--bd);border-radius:9px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
 .box{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:14px 18px;max-width:820px;margin-top:18px}.box h3{margin:0 0 8px;font-size:15px}.box ul{margin:0;padding-left:18px;color:var(--tx2);font-size:14px}.box li{margin:4px 0}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#232a38;border:1px solid var(--bd);border-radius:10px;padding:8px 14px;font-size:13px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
 @media (max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:700px){.nav{padding:10px 14px}.tabs{margin-left:0}.gh{display:none}.page{padding:20px 14px 60px}h1{font-size:24px}.grid{grid-template-columns:1fr}.stage{padding:16px;font-size:15px}}
+@media (max-width:700px){.nav{padding:10px 14px}.tabs{margin-left:0}.gh,.inst{display:none}.page{padding:20px 14px 60px}h1{font-size:24px}.grid{grid-template-columns:1fr}.stage{padding:14px;font-size:14.5px}.pick{grid-template-columns:1fr}.embed{height:520px}}
 </style></head><body>
 <nav class="nav"><a class="logo" href="#"><i></i>explain-visually <small>Claude Code plugin · MIT</small></a>
 <div class="tabs" id="tabs"><button class="on" data-t="gallery">Gallery</button><button data-t="how">How it works</button><button data-t="install">Install</button></div>
-<a class="gh" href="https://github.com/${REPO}" target="_blank" rel="noopener">GitHub ↗</a></nav>
+<a class="gh" href="https://github.com/${REPO}" target="_blank" rel="noopener">GitHub ↗</a><button class="inst" id="instBtn">Install</button></nav>
 
 <main class="page" id="p-gallery">
 <div class="kicker">${items.length} visual forms · each one a finished lesson</div>
@@ -145,12 +169,15 @@ ${CMDS.map(([t, c], i) => `<div class="note">${i + 1}. ${t}</div><div class="cmd
 const ITEMS=${JSON.stringify(items.map(({ id, file, form, job, use, concept, edit }) => ({ id, file, form, job, use, concept, edit, c: color(job) }))).replace(/</g, '\\u003c')};
 const FLOW=${JSON.stringify(FLOW).replace(/<\//g, '<\\/')};
 const CMDS=${JSON.stringify(CMDS)};
+const PICK=${JSON.stringify(PICK)};
+const TERM=${JSON.stringify(TERM)};
 const $=(s)=>document.querySelector(s);
 const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
 function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy is blocked here; select the line instead'))}catch(e){toast('Copy is blocked here; select the line instead')}}
 function tab(t){document.querySelectorAll('#tabs button').forEach((b)=>b.classList.toggle('on',b.dataset.t===t));['gallery','how','install'].forEach((p)=>$('#p-'+p).classList.toggle('hidden',p!==t));scrollTo(0,0)}
 $('#tabs').onclick=(e)=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+$('#instBtn').onclick=()=>tab('install');
 $('#jobs').onclick=(e)=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#jobs button').forEach((x)=>x.classList.toggle('on',x===b));
 document.querySelectorAll('.card').forEach((c)=>c.style.display=!b.dataset.j||c.dataset.job===b.dataset.j?'':'none')};
 let cur=null,width='desk';
@@ -171,7 +198,12 @@ addEventListener('keydown',(e)=>{if(e.key==='Escape'&&!$('#scrim').classList.con
 addEventListener('resize',frame);
 let fs=0;
 function drawFlow(){$('#fsteps').innerHTML=FLOW.map(([t],i)=>'<button data-f="'+i+'" class="'+(i===fs?'on':i<fs?'done':'')+'">'+(i<fs?'✓ ':'')+(i+1)+'. '+t+'</button>').join('');
-$('#stage').innerHTML=FLOW[fs][1];$('#fback').disabled=fs===0;$('#fnext').textContent=fs===FLOW.length-1?'Start over ↺':'Next →'}
+$('#stage').innerHTML=FLOW[fs][1];$('#fback').disabled=fs===0;$('#fnext').textContent=fs===FLOW.length-1?'Start over ↺':'Next →';
+if(fs===2)drawPick();if(fs===4){playTerm();$('#rerun').onclick=playTerm}}
+let picked='split',tt=null;
+function drawPick(){$('#pick').innerHTML=Object.entries(PICK).map(([k,v])=>'<button data-p="'+k+'" class="'+(k===picked?'on':'')+'"><b>'+v[0]+'</b><span>'+v[1]+'</span></button>').join('');$('#why').textContent=PICK[picked][2];
+$('#pick').onclick=(e)=>{const b=e.target.closest('button');if(b){picked=b.dataset.p;drawPick()}}}
+function playTerm(){clearInterval(tt);let i=0;const t=$('#term');t.textContent='';tt=setInterval(()=>{const el=$('#term');if(!el){clearInterval(tt);return}el.textContent+=(i?'\\n':'')+TERM[i];i++;if(i===TERM.length)clearInterval(tt)},350)}
 $('#fsteps').onclick=(e)=>{const b=e.target.closest('button');if(b){fs=+b.dataset.f;drawFlow()}};
 $('#fback').onclick=()=>{if(fs>0){fs--;drawFlow()}};
 $('#fnext').onclick=()=>{fs=fs===FLOW.length-1?0:fs+1;drawFlow()};

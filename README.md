@@ -19,13 +19,15 @@ In Claude Code:
 /plugin install explain-visually@explain-visually
 ```
 
-Then ask: `explain visually how DNS finds example.com`.
+Then ask: `explain visually how DNS finds example.com`. The lesson is saved in your current folder as `<date>-learn-<topic>.html`; open it in any browser.
 
 Needs Node 20 or newer. The checker uses Playwright's Chromium. If it is missing, `check.mjs` prints the one line to install it:
 
 ```
 npm install --prefix <plugin dir> && npx --prefix <plugin dir> playwright install chromium
 ```
+
+The plugin dir is versioned, so after a plugin update the checker may ask for this once more.
 
 ## What is inside
 

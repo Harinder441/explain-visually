@@ -1,7 +1,6 @@
 # learn/WRITING.md: how to write any lesson page
 
 These rules are about the words and the order, not the visuals, so they apply to every template in `templates/`.
-They come from a codebase walkthrough a reader found "so easy to read and go through".
 The examples (marked ✗ and ✓) are written for a made-up photo-sharing app.
 
 ## Order
