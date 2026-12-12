@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journey · one email from Send to the inbox</title>
+<meta name="lesson:form" content="Journey">
+<meta name="lesson:job" content="Follow it">
+<meta name="lesson:use-for" content="one thing travelling through several systems, and what it carries at each stop">
+<meta name="lesson:concept" content="One email, from Send to the inbox, station by station">
+<meta name="lesson:edit" content="LESSON.owners (name + kit colour), LESSON.stations in line order (id, name, owner, sub; perRow = stations per desktop row), LESSON.steps (at = station id, cap, sub, bag {title, carrier, rows [{op + ~ - or none, key, val, note}]}, loop = label to ride the dashed loop back from the previous station)">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1115;--bg2:#0b0d11;--s1:#151922;--s2:#1b2030;--bd:#2a3142;--bd2:#353d52;
+  --tx:#e8eaf0;--tx2:#b4bccd;--mu:#7f889c;
+  --blue:#7aa2f7;--purple:#bb9af7;--green:#9ece6a;--amber:#e0af68;--red:#f7768e;--cyan:#7dcfff;--pink:#ff9ecd;
+  --amber-bg:#2c2416;
+  --r:14px;--r2:10px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+code{font-family:var(--mono);font-size:.88em;background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:1px 5px}
+button{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--blue)}
+button.primary{background:var(--blue);color:#0b0d11;border-color:var(--blue);font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+
+.page{max-width:1180px;margin:0 auto;padding:28px 28px 120px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
+h1.title{font-size:30px;line-height:1.2;margin:6px 0 14px;letter-spacing:-.01em}
+.analogy{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,var(--amber-bg),transparent);border:1px solid #4a3c22;border-radius:var(--r);padding:12px 16px;margin:0 0 20px;color:var(--tx2)}
+.analogy .ico{font-size:26px}
+.analogy b{color:var(--amber)}
+.stage{position:relative;background:var(--bg2);border:1px solid var(--bd);border-radius:18px;padding:22px;overflow:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.caption{font-size:19px;line-height:1.45;font-weight:600;margin:18px 0 4px;min-height:2.9em}
+.caption em{font-style:normal;color:var(--c,var(--blue))}
+.caption-sub{color:var(--tx2);margin:0 0 6px}
+.delta-add{color:var(--green)} .delta-del{color:var(--red)} .delta-chg{color:var(--amber)}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(158,206,106,.6)}100%{box-shadow:0 0 0 12px rgba(158,206,106,0)}}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.stepper{position:fixed;left:0;right:0;bottom:0;background:rgba(11,13,17,.92);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:10px 18px;display:flex;gap:12px;align-items:center;justify-content:center;z-index:20}
+.stepper .dots{display:flex;gap:6px}
+.stepper .dots span{width:9px;height:9px;border-radius:50%;background:var(--bd2);cursor:pointer;transition:all .2s}
+.stepper .dots span.on{background:var(--blue);width:22px;border-radius:5px}
+.stepper .dots span.done{background:#3d5594}
+.stepper .count{color:var(--mu);font-size:12.5px;min-width:70px;text-align:center}
+.recall{background:repeating-linear-gradient(0deg,transparent 0 27px,#1d2232 27px 28px),var(--s1);border:1px solid var(--bd2);border-left:4px solid var(--amber);border-radius:var(--r);padding:16px 20px;margin-top:22px}
+.recall h3{margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.recall .stmt{font-size:17px;font-weight:600;margin-bottom:8px}
+.recall ol{margin:6px 0 0;padding-left:20px;color:var(--tx2)}
+.recall details summary{cursor:pointer;color:var(--mu);font-size:13px}
+details.deeper{border:1px solid var(--bd);border-radius:var(--r2);background:var(--s1);margin:18px 0 10px}
+details.deeper>summary{cursor:pointer;padding:9px 12px;color:var(--tx2);list-style:none;font-size:14px}
+details.deeper>summary::before{content:"＋ ";color:var(--blue)}
+details.deeper[open]>summary::before{content:"－ "}
+details.deeper>div{padding:2px 14px 12px;color:var(--tx2)}
+.deeper h4{margin:12px 0 4px;color:var(--tx);font-size:13.5px}
+.deeper ol{margin:4px 0;padding-left:20px}
+.deeper p{margin:4px 0}
+.src{color:var(--mu);font-size:12px;margin-top:18px}
+.s{color:var(--green)} .b{color:var(--purple)}
+
+.stage.metro{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:16px 18px 18px}
+.maphead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.maphead .ttl{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);font-weight:700}
+.maphead .legend{gap:12px;font-size:12px}
+.maphead .legend .lp i{width:16px;height:0;border-radius:0;border-top:3px dashed var(--cyan);vertical-align:3px}
+svg#scene{width:100%;height:auto;display:block;margin-top:6px}
+.track{fill:none;stroke:#232a3a;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.trail{fill:none;stroke:#dfe5f2;stroke-width:4;stroke-linecap:round;opacity:.85}
+.loopt{fill:none;stroke:var(--cyan);stroke-width:3;stroke-dasharray:7 6;opacity:.2;transition:opacity .5s}
+.loopt.on{opacity:.95;animation:dash .9s linear infinite}
+.tag rect{fill:#0b0d11;stroke:#2f3749;stroke-width:1.2;transition:stroke .4s}
+.tag text{font:600 12px var(--font);fill:var(--mu);transition:fill .4s}
+.tag.on rect{stroke:var(--cyan)}
+.tag.on text{fill:var(--tx)}
+.st .ring{fill:#0b0d11;stroke:var(--c);stroke-width:4;transition:fill .35s,stroke-opacity .35s}
+.st .num{font:800 12px var(--font);fill:var(--c);text-anchor:middle;dominant-baseline:central;transition:fill .35s}
+.st .halo{fill:none;stroke:var(--c);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.st.future .ring{stroke-opacity:.35}.st.future .num{fill-opacity:.45}
+.st.seen .ring{fill:var(--c)}.st.seen .num{fill:#0b0d11}
+.st.cur .halo{animation:halo 1.6s ease-out infinite}
+.st.pass .ring{filter:drop-shadow(0 0 8px var(--c))}
+@keyframes halo{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.3)}}
+.lbl{transition:opacity .35s}
+.lbl.future{opacity:.38}
+.lbl .ow{font:700 11px var(--font);letter-spacing:.1em;text-transform:uppercase;fill:var(--c)}
+.lbl .nm{font:700 16px var(--font);fill:var(--tx)}
+.lbl .sb{font:13px var(--font);fill:var(--mu)}
+.lbl.cur .sb{fill:var(--tx2)}
+#tok .aura{fill:var(--c);opacity:.35;transform-box:fill-box;transform-origin:center;animation:aura 1.4s ease-in-out infinite}
+#tok .core{fill:#fff}
+@keyframes aura{50%{opacity:.6;transform:scale(1.25)}}
+.mapwrap .caption{margin:8px 4px 2px;font-size:18px}
+.mapwrap .caption-sub{margin:0 4px;font-size:14.5px}
+.caption code,.caption-sub code{font-size:.8em}
+
+.bag{--c:var(--bd2);background:var(--s1);border:1.5px solid var(--c);border-radius:var(--r);padding:14px 14px 12px;display:flex;flex-direction:column;min-width:0;transition:border-color .4s,box-shadow .4s;box-shadow:0 10px 40px -20px var(--c)}
+.baghead{display:flex;gap:10px;align-items:center}
+.baghead svg{width:26px;height:26px;flex:none;color:var(--c);transition:color .4s}
+.bagt{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);font-weight:700}
+.bagby{font-size:12.5px;color:var(--tx2)}
+.bagby b{color:var(--c)}
+.bagname{margin:10px 0 8px;padding:7px 10px;background:#0a0c10;border:1px solid var(--bd);border-radius:8px;font:12px/1.4 var(--mono);color:var(--tx2)}
+.bagname b{color:var(--tx);font-weight:600}
+.rows{display:flex;flex-direction:column;gap:5px;flex:1}
+.row{display:grid;grid-template-columns:16px minmax(0,1fr);gap:6px;padding:6px 8px;border-radius:8px;border:1px solid transparent;font:12px/1.45 var(--mono)}
+.row .mk{font-weight:800;text-align:center}
+.row .key{color:var(--cyan)}
+.row .val{color:var(--tx2);word-break:break-word}
+.row .note{font:11.5px/1.35 var(--font);color:var(--mu);margin-top:1px}
+.row.same .mk{color:var(--bd2)}
+.row.add{background:rgba(158,206,106,.07);border-color:rgba(158,206,106,.25)} .row.add .mk{color:var(--green)}
+.row.chg{background:rgba(224,175,104,.07);border-color:rgba(224,175,104,.28)} .row.chg .mk,.row.chg .key{color:var(--amber)}
+.row.del{opacity:.75} .row.del .mk{color:var(--red)} .row.del .key,.row.del .val{color:var(--red);text-decoration:line-through;text-decoration-color:rgba(247,118,142,.7)}
+.row.add.anim{animation:rowin .45s ease-out both,glow 1.1s ease-out .2s 1}
+.row.chg.anim{animation:rowin .45s ease-out both,glowa 1.1s ease-out .2s 1}
+.row.del.anim{animation:rowin .45s ease-out both,glowr 1.1s ease-out .2s 1}
+@keyframes rowin{0%{opacity:0;transform:translateX(10px)}100%{opacity:1;transform:none}}
+@keyframes glowa{0%{box-shadow:0 0 0 0 rgba(224,175,104,.6)}100%{box-shadow:0 0 0 10px rgba(224,175,104,0)}}
+@keyframes glowr{0%{box-shadow:0 0 0 0 rgba(247,118,142,.5)}100%{box-shadow:0 0 0 10px rgba(247,118,142,0)}}
+.baglegend{display:flex;gap:14px;font-size:11.5px;margin-top:10px;padding-top:9px;border-top:1px solid var(--bd)}
+
+@media (max-width:760px){
+  .page{padding:16px 14px 110px}
+  h1.title{font-size:23px}
+  .analogy{padding:10px 12px;font-size:14px}
+  .stage.metro{grid-template-columns:1fr;gap:14px;padding:12px;border-radius:14px}
+  .maphead .legend{gap:6px 12px;font-size:11.5px}
+  .mapwrap .caption{font-size:16.5px;min-height:0}
+  .bag{padding:12px}
+  .stepper{gap:8px;padding:8px 10px}
+  .stepper button{white-space:nowrap;padding:8px 12px}
+  .stepper .count{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker" id="kicker"></div>
+  <h1 class="title" id="title"></h1>
+  <div class="analogy"><span class="ico" id="ico"></span><div id="analogy"></div></div>
+
+  <div class="stage metro">
+    <div class="mapwrap">
+      <div class="maphead"><span class="ttl" id="maptitle"></span><div class="legend" id="legend"></div></div>
+      <svg id="scene" role="img"></svg>
+      <div class="caption" id="cap"></div>
+      <p class="caption-sub" id="sub"></p>
+    </div>
+    <aside class="bag" id="bag">
+      <div class="baghead">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 7V5a4 4 0 0 1 8 0v2"/><rect x="6" y="7" width="20" height="22" rx="6"/><path d="M6 16h20M13 16v4h6v-4"/></svg>
+        <div><div class="bagt">Backpack</div><div class="bagby" id="bagby"></div></div>
+      </div>
+      <div class="bagname" id="bagname"></div>
+      <div class="rows" id="rows"></div>
+      <div class="baglegend"><span class="delta-add">+ added</span><span class="delta-chg">~ changed</span><span class="delta-del">– dropped</span></div>
+    </aside>
+  </div>
+
+  <details class="deeper"><summary id="dsum"></summary><div id="deeper"></div></details>
+
+  <div class="recall"><h3>Recall</h3><div class="stmt" id="stmt"></div><details><summary>Hints (try first)</summary><ol id="hints"></ol></details></div>
+
+  <p class="src" id="src"></p>
+</div>
+
+<div class="stepper"><button id="prev">← Back</button><div class="dots" id="dots"></div><span class="count" id="count"></span><button class="primary" id="next">Next →</button></div>
+
+<script>
+const LESSON = {
+  kicker: 'Journey',
+  title: 'One email, from Send to the inbox, station by station',
+  analogy: { ico: '✉️', html: 'Like a <b>letter through the post</b>: each sorting office stamps it on top of the last stamp, and the last office checks the <b>seal</b> before it goes in the box.' },
+  mapTitle: 'Who handles it',
+  owners: {
+    app: { name: 'Mail app', color: 'purple' },
+    out: { name: 'example.com', color: 'blue' },
+    dns: { name: 'DNS', color: 'amber' },
+    in: { name: 'example.org', color: 'green' }
+  },
+  loopLegend: 'Retry',
+  perRow: 4,
+  stations: [
+    { id: 'alice', name: "Alice's app", owner: 'app', sub: 'writes · hits Send' },
+    { id: 'submit', name: 'Submission', owner: 'out', sub: 'port 587 · login' },
+    { id: 'mx', name: 'MX lookup', owner: 'dns', sub: 'who takes .org mail?' },
+    { id: 'outmta', name: 'Outbound MTA', owner: 'out', sub: 'DKIM-signs · port 25' },
+    { id: 'inmta', name: 'Inbound MTA', owner: 'in', sub: 'SPF · DKIM · DMARC' },
+    { id: 'spam', name: 'Spam filter', owner: 'in', sub: 'Inbox or Junk' },
+    { id: 'store', name: 'Mailbox store', owner: 'in', sub: 'files it in INBOX' },
+    { id: 'bob', name: "Bob's app", owner: 'app', sub: 'IMAP · port 993' }
+  ],
+  steps: [
+    { at: 'alice',
+      cap: 'Alice writes to Bob and hits Send. <em>Her app builds the message</em>: headers on top, body below.',
+      sub: 'Nothing has left her laptop yet.',
+      bag: { title: 'message', carrier: 'built by the app · RFC 5322', rows: [
+        { op: '+', key: 'From', val: '"Alice <alice@example.com>"' },
+        { op: '+', key: 'To', val: '"bob@example.org"' },
+        { op: '+', key: 'Subject', val: '"Lunch today?"' },
+        { op: '+', key: 'Date', val: '"Fri, 11 Dec 2026 09:14:02 +0000"' },
+        { op: '+', key: 'Message-ID', val: '"<a1b2c3@example.com>"', note: 'one unique id per message' },
+        { op: '+', key: 'body', val: '"Pizza at 1?"' } ] } },
+    { at: 'submit',
+      cap: 'The app logs in to <em>the submission server</em> on port 587 and hands the message over.',
+      sub: 'STARTTLS, then AUTH: only signed-in users may send. An envelope now travels beside the message.',
+      bag: { title: 'envelope + message', carrier: 'SMTP · smtp.example.com:587', rows: [
+        { op: '+', key: 'AUTH', val: '"alice@example.com" over TLS', note: 'no login, no sending' },
+        { op: '+', key: 'MAIL FROM', val: '<alice@example.com>', note: 'envelope sender: bounces go here' },
+        { op: '+', key: 'RCPT TO', val: '<bob@example.org>', note: 'servers route on this, not on the To: header' },
+        { op: '+', key: 'Received', val: 'from [198.51.100.7] by smtp.example.com with ESMTPSA; 09:14:03', note: 'each server stacks one on top' },
+        { key: 'From · To · Subject · Date · Message-ID · body', note: 'unchanged' } ] } },
+    { at: 'mx',
+      cap: 'The mail is queued for sending. First <em>DNS</em>: which host takes mail for example.org?',
+      sub: 'The server reads the domain after the @ in <code>RCPT TO</code> and asks for its MX records. Lowest number first.',
+      bag: { title: 'DNS answers', carrier: 'MX example.org → A mx1', rows: [
+        { op: '+', key: 'MX', val: '10 mx1.example.org.', note: 'preferred' },
+        { op: '+', key: 'MX', val: '20 mx2.example.org.', note: 'backup if mx1 is down' },
+        { op: '+', key: 'A mx1.example.org', val: '192.0.2.25' },
+        { key: 'envelope + message', note: 'waiting in the queue, unchanged' } ] } },
+    { at: 'outmta',
+      cap: '<em>The outbound server</em> signs the message with DKIM and connects to mx1 on port 25.',
+      sub: 'Server to server needs no login. The signature covers the body and the headers named in <code>h=</code>.',
+      bag: { title: 'envelope + message', carrier: 'out.example.com → mx1.example.org:25', rows: [
+        { op: '+', key: 'DKIM-Signature', val: 'v=1; a=rsa-sha256; d=example.com; s=mail2026; h=from:to:subject:date:message-id; bh=…; b=…', note: "signed with example.com's private key" },
+        { op: '+', key: 'Received', val: 'from smtp.example.com by out.example.com with ESMTPS; 09:14:04' },
+        { op: '+', key: 'EHLO', val: 'out.example.com (203.0.113.10)', note: 'this IP is what SPF checks' },
+        { op: '-', key: 'AUTH', note: 'the login was only for the first hop' },
+        { key: 'MAIL FROM · RCPT TO', note: 'same envelope' } ] } },
+    { at: 'inmta',
+      cap: '<em>First try</em>: mx1 has never seen this sender, so it answers <code>451</code>: try again later.',
+      sub: 'This is greylisting. Real mail servers retry; much bulk spam software never does.',
+      bag: { title: 'SMTP reply', carrier: 'mx1.example.org → out.example.com', rows: [
+        { op: '+', key: 'reply', val: '451 4.7.1 "Try again later"', note: '4xx = temporary' },
+        { op: '+', key: 'remembered', val: '203.0.113.10 · alice@example.com · bob@example.org', note: 'IP + envelope sender + recipient' },
+        { key: 'message', note: 'not accepted; still at the sender' } ] } },
+    { at: 'outmta', loop: '↻ 4xx → retry later',
+      cap: '<em>Temporary failure</em> → the message rides back to the outbound queue and goes again later.',
+      sub: 'A 5xx code would mean give up and send Alice a bounce. RFC 5321 says keep retrying for ≈ 4–5 days.',
+      bag: { title: 'outbound queue', carrier: 'out.example.com · retry', rows: [
+        { op: '-', key: 'reply', val: '451 4.7.1', note: 'logged; Alice is not told yet' },
+        { op: '+', key: 'attempt', val: '2', note: 'the wait grows between tries' },
+        { op: '+', key: 'give up after', val: '≈ 5 days', note: 'then a bounce to MAIL FROM' },
+        { key: 'DKIM-Signature · Received ×2 · headers · body', note: 'unchanged, so the signature still verifies' } ] } },
+    { at: 'inmta',
+      cap: '<em>Second try</em>: mx1 accepts it (<code>250</code>) and checks who really sent it.',
+      sub: 'Three checks, one verdict header: <code>Authentication-Results</code>, for the next stations to read.',
+      bag: { title: 'message', carrier: 'mx1.example.org · 250 OK', rows: [
+        { op: '+', key: 'SPF', val: 'pass', note: "203.0.113.10 is in example.com's v=spf1 record" },
+        { op: '+', key: 'DKIM', val: 'pass', note: 'key at mail2026._domainkey.example.com verifies b=' },
+        { op: '+', key: 'DMARC', val: 'pass', note: 'a passing check matches the From: domain' },
+        { op: '+', key: 'Authentication-Results', val: 'mx1.example.org; spf=pass smtp.mailfrom=example.com; dkim=pass header.d=example.com; dmarc=pass header.from=example.com' },
+        { op: '+', key: 'Received', val: 'from out.example.com ([203.0.113.10]) by mx1.example.org with ESMTPS; 09:31:12' } ] } },
+    { at: 'spam',
+      cap: '<em>The spam filter</em> scores the message and picks a folder.',
+      sub: 'Passing SPF, DKIM and DMARC helps. Content, links and the sender’s reputation count too.',
+      bag: { title: 'message', carrier: 'filter at example.org', rows: [
+        { key: 'Authentication-Results', val: 'spf=pass dkim=pass dmarc=pass', note: 'read, not changed' },
+        { op: '+', key: 'X-Spam-Status', val: 'No, score=0.4 required=5.0', note: 'illustrative: header name and scale vary per filter' },
+        { op: '+', key: 'folder', val: '"INBOX"', note: 'over the threshold → "Junk"' } ] } },
+    { at: 'store',
+      cap: '<em>Final delivery</em>: the store files it in Bob’s INBOX. The envelope is thrown away.',
+      sub: 'The envelope sender survives as <code>Return-Path</code>, the last header added on the trip.',
+      bag: { title: 'stored message', carrier: 'bob@example.org · INBOX', rows: [
+        { op: '+', key: 'Return-Path', val: '<alice@example.com>', note: 'copied from MAIL FROM at final delivery' },
+        { op: '+', key: 'UID', val: '4127', note: "this message's IMAP number in INBOX" },
+        { op: '+', key: 'flags', val: '()', note: 'no \\Seen yet, so it shows as unread' },
+        { op: '-', key: 'MAIL FROM · RCPT TO', note: 'the envelope ends here' } ] } },
+    { at: 'bob',
+      cap: 'Bob’s app fetches it over <em>IMAP</em> on port 993. He sees sender, subject, body; the headers hold the whole trip.',
+      sub: 'Open the raw source and read the <code>Received</code> lines bottom-up to replay the route.',
+      bag: { title: 'what Bob sees', carrier: 'IMAP over TLS · imap.example.org:993', rows: [
+        { op: '+', key: 'fetch', val: 'UID FETCH 4127 (FLAGS BODY[])' },
+        { op: '~', key: 'flags', val: '(\\Seen)', note: 'set when Bob opens it' },
+        { key: 'shown', val: '"Alice" · "Lunch today?" · "Pizza at 1?"' },
+        { key: 'hidden', val: 'Return-Path, Received ×3, Authentication-Results, DKIM-Signature, X-Spam-Status', note: 'newest stamp on top' } ] } }
+  ],
+  deeper: {
+    summary: 'Envelope vs headers, the three checks, what happens on a fail, the ports',
+    html: `<h4>Envelope vs headers</h4>
+      <p>Servers deliver by the envelope (<code>MAIL FROM</code>, <code>RCPT TO</code>). The <code>From:</code> and <code>To:</code> headers are text the app shows. They can differ: Bcc is an extra <code>RCPT TO</code> with no header.</p>
+      <h4>The three checks</h4>
+      <ol><li><b>SPF</b>: is the connecting IP allowed to send for the <code>MAIL FROM</code> domain? (TXT record <code>v=spf1 …</code>)</li>
+      <li><b>DKIM</b>: does the signature verify with the public key at <code>&lt;s&gt;._domainkey.&lt;d&gt;</code>? Survives forwarding if nothing edits the signed parts.</li>
+      <li><b>DMARC</b>: did SPF or DKIM pass for a domain that matches <code>From:</code>? The policy at <code>_dmarc.example.com</code> says what to do on a fail: <code>none</code>, <code>quarantine</code> (Junk) or <code>reject</code>.</li></ol>
+      <h4>When it fails</h4>
+      <p><code>4xx</code> → queue and retry. <code>5xx</code> → stop; the sender's server mails a bounce (DSN) to <code>MAIL FROM</code>.</p>
+      <h4>Ports</h4>
+      <p><code>587</code> submission + STARTTLS · <code>465</code> submission over TLS · <code>25</code> server to server · <code>993</code> IMAP over TLS.</p>`
+  },
+  recall: {
+    stmt: 'The app hands the message to a logged-in submission server on 587. The outbound server DKIM-signs it, finds the MX in DNS and delivers on port 25, retrying after any 4xx. The receiver checks SPF, DKIM and DMARC, the spam filter picks a folder, the store files it, and the recipient reads it over IMAP. Every server stacks a Received line on top.',
+    hints: [
+      'App builds <code>From</code>, <code>To</code>, <code>Subject</code>, <code>Date</code>, <code>Message-ID</code>, body.',
+      'Port 587 + AUTH; the envelope <code>MAIL FROM</code> / <code>RCPT TO</code> is what servers route on.',
+      'DNS MX for the recipient domain → lowest number first → port 25, with a <code>DKIM-Signature</code>.',
+      '<code>4xx</code> = retry later; receiver writes <code>Authentication-Results</code> (SPF · DKIM · DMARC).',
+      'Spam score → folder → <code>Return-Path</code> at delivery → IMAP on 993.'
+    ]
+  },
+  src: 'Source: RFC 5321 (SMTP, Received, Return-Path, retries), RFC 5322 (headers), RFC 6409 (submission), RFC 6376 (DKIM), RFC 7208 (SPF), RFC 7489 (DMARC), RFC 8601, RFC 6647 (greylisting), RFC 9051 (IMAP), RFC 8314 (ports). Names, domains and IPs are documentation examples (RFC 2606, RFC 5737); times and scores are illustrative.'
+};
+const STEPS = LESSON.steps;
+
+const NS = 'http://www.w3.org/2000/svg', $ = id => document.getElementById(id);
+const scene = $('scene'), ST = LESSON.stations, idx = Object.fromEntries(ST.map((s, k) => [s.id, k]));
+const colorOf = owner => `var(--${LESSON.owners[owner].color})`;
+const stepColor = s => s.loop ? 'var(--cyan)' : colorOf(ST[idx[s.at]].owner);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const hl = v => esc(v).replace(/"[^"]*"/g, m => `<span class="s">${m}</span>`).replace(/\b(null|true|false)\b/g, '<span class="b">$1</span>');
+const el = (t, a, p = scene) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const txt = (p, a, s) => { const e = el('text', a, p); e.textContent = s; return e; };
+let mainP, trail, tok, loops = {}, stLen = [], raf = 0;
+
+function rpath(pts, r) {
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let k = 1; k < pts.length - 1; k++) {
+    const [a, p, b] = [pts[k - 1], pts[k], pts[k + 1]], la = Math.hypot(p[0] - a[0], p[1] - a[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]);
+    const ra = Math.min(r, la / 2), rb = Math.min(r, lb / 2);
+    d += ` L${p[0] - (p[0] - a[0]) / la * ra} ${p[1] - (p[1] - a[1]) / la * ra} Q${p[0]} ${p[1]} ${p[0] + (b[0] - p[0]) / lb * rb} ${p[1] + (b[1] - p[1]) / lb * rb}`;
+  }
+  const z = pts[pts.length - 1];
+  return d + ` L${z[0]} ${z[1]}`;
+}
+
+function layout(phone) {
+  if (phone) {
+    const pos = ST.map((_, k) => [46, 30 + k * 72]);
+    return { pos, main: pos, loop: (a, b) => [a, [16, a[1]], [16, b[1]], b] };
+  }
+  const n = ST.length, per = Math.min(LESSON.perRow || 4, n), dx = per > 1 ? 600 / (per - 1) : 0, rowY = r => 90 + r * 160;
+  const pos = ST.map((_, k) => { const r = Math.floor(k / per), c = k % per; return [100 + (r % 2 ? per - 1 - c : c) * dx, rowY(r)]; });
+  const main = [];
+  pos.forEach((p, k) => {
+    main.push(p);
+    const r = Math.floor(k / per);
+    if (k % per === per - 1 && k < n - 1) { const x = p[0] + (r % 2 ? -105 : 105); main.push([x, p[1]], [x, rowY(r + 1)]); }
+  });
+  const lane = p => p[1] - 50;
+  return { pos, main, loop: (a, b) => a[1] === b[1] ? [a, [a[0], lane(a)], [b[0], lane(b)], b] : [a, [a[0], lane(a)], [18, lane(a)], [18, lane(b)], [b[0], lane(b)], b] };
+}
+
+function tag(p, text) {
+  const len = p.getTotalLength(), m = p.getPointAtLength(len / 2), q = p.getPointAtLength(len / 2 + 2);
+  const g = el('g', { class: 'tag', transform: `translate(${m.x},${m.y}) rotate(${Math.abs(q.x - m.x) < .5 ? -90 : 0})` });
+  const t = txt(g, { 'text-anchor': 'middle', 'dominant-baseline': 'central' }, text), w = t.getComputedTextLength() + 22;
+  g.insertBefore(el('rect', { x: -w / 2, y: -11, width: w, height: 22, rx: 11 }, g), t);
+  return g;
+}
+
+function build() {
+  const phone = matchMedia('(max-width:760px)').matches, L = layout(phone), d = rpath(L.main, 40);
+  scene.innerHTML = '';
+  scene.removeAttribute('viewBox');
+  el('feGaussianBlur', { stdDeviation: 4 }, el('filter', { id: 'blur', x: -1, y: -1, width: 3, height: 3 }, el('defs', {})));
+  el('path', { d, class: 'track' });
+  loops = {};
+  STEPS.forEach((s, n) => {
+    if (!s.loop || !n) return;
+    const p = el('path', { d: rpath(L.loop(L.pos[idx[STEPS[n - 1].at]], L.pos[idx[s.at]]), 24), class: 'loopt' });
+    loops[n] = { p, len: p.getTotalLength(), tag: tag(p, s.loop) };
+  });
+  trail = mainP = el('path', { d, class: 'trail' });
+  const mainLen = mainP.getTotalLength();
+  trail.style.strokeDasharray = mainLen;
+  stLen = L.pos.map(([x, y]) => { let best = 0, bd = 1e9; for (let s = 0; s <= mainLen; s += 2) { const q = mainP.getPointAtLength(s), dd = (q.x - x) ** 2 + (q.y - y) ** 2; if (dd < bd) { bd = dd; best = s; } } return best; });
+  L.pos.forEach(([x, y], k) => {
+    const s = ST[k], c = colorOf(s.owner);
+    const g = el('g', { class: 'st', id: 'st' + k, transform: `translate(${x},${y})`, style: `--c:${c}` });
+    el('circle', { class: 'halo', r: 13 }, g); el('circle', { class: 'ring', r: 13 }, g); txt(g, { class: 'num' }, k + 1);
+    const lg = el('g', { class: 'lbl', id: 'lb' + k, style: `--c:${c}` });
+    const lines = phone ? [['nm', s.name, -3], ['sb', s.sub, 16]] : [['ow', LESSON.owners[s.owner].name, 36], ['nm', s.name, 55], ['sb', s.sub, 73]];
+    lines.forEach(([cl, t, dy]) => txt(lg, { class: cl, x: phone ? x + 28 : x, y: y + dy, 'text-anchor': phone ? 'start' : 'middle' }, t));
+  });
+  const b = scene.getBBox();
+  scene.setAttribute('viewBox', `${b.x - 8} ${b.y - 10} ${Math.max(phone ? 340 : 0, b.width + 16)} ${b.height + 20}`);
+  tok = el('g', { id: 'tok' });
+  el('circle', { class: 'aura', r: 15, filter: 'url(#blur)' }, tok); el('circle', { class: 'aura', r: 11 }, tok); el('circle', { class: 'core', r: 6.5 }, tok);
+}
+
+const reach = n => Math.max(...STEPS.slice(0, n + 1).map(s => idx[s.at]));
+const place = (p, len) => { const q = p.getPointAtLength(len); tok.setAttribute('transform', `translate(${q.x},${q.y})`); };
+const setTrail = len => { trail.style.strokeDashoffset = trail.getTotalLength() - len; };
+const ease = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+
+function paint(n) {
+  const cur = idx[STEPS[n].at], seen = reach(n);
+  ST.forEach((_, k) => {
+    const c = k === cur ? 'cur' : k <= seen ? 'seen' : 'future';
+    $('st' + k).setAttribute('class', 'st ' + (c === 'cur' ? 'seen cur' : c));
+    $('lb' + k).setAttribute('class', 'lbl ' + c);
+  });
+  for (const m in loops) { loops[m].p.classList.toggle('on', n >= m); loops[m].tag.classList.toggle('on', n >= m); }
+  tok.style.setProperty('--c', stepColor(STEPS[n]));
+  setTrail(stLen[seen]);
+}
+
+function bag(n, anim) {
+  const s = STEPS[n], b = s.bag, st = ST[idx[s.at]];
+  $('bag').style.setProperty('--c', colorOf(st.owner));
+  $('bagby').innerHTML = `at <b>${esc(st.name)}</b> · ${esc(LESSON.owners[st.owner].name)}`;
+  $('bagname').innerHTML = `<b>${esc(b.title)}</b> · ${esc(b.carrier)}`;
+  const cls = { '+': 'add', '~': 'chg', '-': 'del' }, mark = { '+': '+', '~': '~', '-': '–' };
+  $('rows').innerHTML = b.rows.map((r, j) => {
+    const c = cls[r.op] || 'same';
+    return `<div class="row ${c}${anim && r.op ? ' anim' : ''}" style="animation-delay:${j * .06}s"><span class="mk">${mark[r.op] || '·'}</span><div><span class="key">${esc(r.key)}</span>${r.val ? `<span class="val">: ${hl(r.val)}</span>` : ''}${r.note ? `<div class="note">${esc(r.note)}</div>` : ''}</div></div>`;
+  }).join('');
+}
+
+function travel(p, a, b, dur, tick, done) {
+  const t0 = performance.now();
+  const f = t => { const k = Math.min(1, (t - t0) / dur), len = a + (b - a) * ease(k); place(p, len); tick && tick(len); if (k < 1) raf = requestAnimationFrame(f); else done(); };
+  raf = requestAnimationFrame(f);
+}
+
+function show(n, from) {
+  cancelAnimationFrame(raf);
+  const s = STEPS[n], fwd = n > 0 && from === n - 1 && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const a = fwd ? stLen[idx[STEPS[n - 1].at]] : 0, b = stLen[idx[s.at]], arrive = () => { paint(n); bag(n, fwd); };
+  tok.style.setProperty('--c', stepColor(s));
+  if (fwd && loops[n]) {
+    loops[n].p.classList.add('on'); loops[n].tag.classList.add('on');
+    return travel(loops[n].p, 0, loops[n].len, 1500, null, arrive);
+  }
+  if (!fwd || b <= a) { place(mainP, b); return arrive(); }
+  const prevTrail = stLen[reach(n - 1)], passed = new Set();
+  travel(mainP, a, b, Math.min(1700, 500 + (b - a) * 2), len => {
+    setTrail(Math.max(prevTrail, len));
+    stLen.forEach((sl, k) => { if (sl > a && sl < b && len >= sl && !passed.has(k)) { passed.add(k); const g = $('st' + k); g.classList.add('pass'); setTimeout(() => g.classList.remove('pass'), 700); } });
+  }, arrive);
+}
+
+let i = 0;
+function go(n, from = i) {
+  i = Math.max(0, Math.min(STEPS.length - 1, n));
+  const s = STEPS[i];
+  $('cap').style.setProperty('--c', stepColor(s));
+  $('cap').innerHTML = s.cap;
+  $('sub').innerHTML = s.sub || '';
+  show(i, from);
+  $('dots').innerHTML = STEPS.map((_, k) => `<span data-k="${k}" class="${k === i ? 'on' : k < i ? 'done' : ''}"></span>`).join('');
+  $('count').textContent = `${i + 1} / ${STEPS.length}`;
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === STEPS.length - 1;
+  location.hash = i + 1;
+  if (from >= 0) keepCaptionVisible();
+}
+
+function keepCaptionVisible() {
+  const top = $('cap').getBoundingClientRect().top - 12, bottom = $('sub').getBoundingClientRect().bottom + 12;
+  const room = innerHeight - document.querySelector('.stepper').offsetHeight;
+  const dy = top < 0 ? top : bottom > room ? Math.min(bottom - room, top) : 0;
+  if (dy) scrollBy({ top: dy, behavior: 'smooth' });
+}
+
+$('kicker').textContent = LESSON.kicker;
+$('title').textContent = document.title = LESSON.title;
+$('ico').textContent = LESSON.analogy.ico;
+$('analogy').innerHTML = LESSON.analogy.html;
+$('maptitle').textContent = LESSON.mapTitle;
+scene.setAttribute('aria-label', ST.map(s => s.name).join(' → '));
+$('legend').innerHTML = Object.values(LESSON.owners).map(o => `<span><i style="background:var(--${o.color})"></i>${esc(o.name)}</span>`).join('')
+  + (STEPS.some(s => s.loop) ? `<span class="lp"><i></i>${esc(LESSON.loopLegend)}</span>` : '');
+$('dsum').textContent = LESSON.deeper.summary;
+$('deeper').innerHTML = LESSON.deeper.html;
+$('stmt').textContent = LESSON.recall.stmt;
+$('hints').innerHTML = LESSON.recall.hints.map(h => `<li>${h}</li>`).join('');
+$('src').textContent = LESSON.src;
+$('prev').onclick = () => go(i - 1);
+$('next').onclick = () => go(i + 1);
+$('dots').onclick = e => { if (e.target.dataset.k) go(+e.target.dataset.k); };
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+matchMedia('(max-width:760px)').addEventListener('change', () => { build(); show(i, -1); });
+build();
+go((+location.hash.slice(1) || 1) - 1, -1);
+</script>
+</body>
+</html>

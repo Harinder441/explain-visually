@@ -1,0 +1,35 @@
+import path from 'node:path';
+
+export default async (page, { shots, tag, fail }) => {
+  const shot = async (n) => shots && page.screenshot({ path: path.join(shots, `walk-${tag}-${n}.jpg`), type: 'jpeg', quality: 70 });
+  const visible = () => page.$$eval('.card', (cs) => cs.filter((c) => c.style.display !== 'none').length);
+  const all = await visible();
+  if (all < 10) fail(`only ${all} cards`);
+  await page.click('#jobs button[data-j="Compare"]');
+  if ((await visible()) !== 2) fail(`Compare shows ${await visible()} cards, expected 2`);
+  await page.click('#jobs button[data-j=""]');
+  if ((await visible()) !== all) fail('All does not bring every card back');
+  await page.click('.card[data-id="journey"]');
+  await page.waitForSelector('#frame iframe');
+  await page.waitForTimeout(1200);
+  await shot('1-drawer');
+  const inFrame = await page.frameLocator('#frame iframe').locator('body').innerText().catch(() => '');
+  if (!/email/i.test(inFrame)) fail('the preview iframe did not load the journey lesson');
+  await page.click('#wseg button[data-w="phone"]');
+  await page.waitForTimeout(800);
+  const w = await page.$eval('#frame iframe', (i) => i.style.width);
+  if (w !== '390px') fail(`phone preview width ${w}`);
+  await shot('2-phone-preview');
+  await page.keyboard.press('Escape');
+  if (!(await page.$eval('#scrim', (s) => s.classList.contains('hidden')))) fail('Escape did not close the drawer');
+  await page.click('#tabs button[data-t="how"]');
+  for (let i = 0; i < 5; i++) await page.click('#fnext');
+  const last = await page.textContent('#stage');
+  if (!/Split race lesson/.test(last)) fail('How it works does not end on the lesson');
+  await shot('3-how-end');
+  await page.click('#tabs button[data-t="install"]');
+  const cmds = await page.$$eval('#p-install pre', (p) => p.map((x) => x.textContent));
+  if (cmds.length !== 3 || !cmds[0].includes('marketplace add')) fail(`install commands: ${cmds.join(' | ')}`);
+  await shot('4-install');
+  await page.click('#tabs button[data-t="gallery"]');
+};

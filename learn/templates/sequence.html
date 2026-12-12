@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sequence · OAuth 2.0 code flow with PKCE</title>
+<meta name="lesson:form" content="Sequence">
+<meta name="lesson:job" content="Follow it">
+<meta name="lesson:use-for" content="parties talking over time (a protocol or handshake), and who knows which secret after each message">
+<meta name="lesson:concept" content="OAuth 2.0 authorization code flow with PKCE, as an MCP client logs in">
+<meta name="lesson:edit" content="LESSON.parties (id, name, short, sub, color, enter step, knows at start), LESSON.secrets (name, short, color), LESSON.channels (label, color, dash), LESSON.steps: msgs [{from, to, label, short (phone), channel, fail, note}] (from = to draws an action inside one party), knows [{party, add, strike}], star, review, cap, sub. Write {secretId} or {secretId|text} in any label or caption to colour it.">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1115;--bg2:#0b0d11;--s1:#151922;--s2:#1b2030;--s3:#222839;--bd:#2a3142;--bd2:#353d52;
+  --tx:#e8eaf0;--tx2:#b4bccd;--mu:#7f889c;
+  --blue:#7aa2f7;--purple:#bb9af7;--green:#9ece6a;--amber:#e0af68;--red:#f7768e;--cyan:#7dcfff;--pink:#ff9ecd;
+  --amber-bg:#2c2416;--red-bg:#2e1a20;
+  --r:14px;--r2:10px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+code{font-family:var(--mono);font-size:.88em;background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:1px 5px}
+button{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--blue)}
+button.primary{background:var(--blue);color:#0b0d11;border-color:var(--blue);font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+.page{max-width:1180px;margin:0 auto;padding:28px 28px 120px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
+h1.title{font-size:30px;line-height:1.2;margin:6px 0 10px;letter-spacing:-.01em}
+.analogy{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,var(--amber-bg),transparent);border:1px solid #4a3c22;border-radius:var(--r);padding:10px 16px;margin:0 0 16px;color:var(--tx2)}
+.analogy .ico{font-size:24px}
+.analogy b{color:var(--amber)}
+.stage{position:relative;background:var(--bg2);border:1px solid var(--bd);border-radius:18px;padding:14px 18px 16px;overflow:hidden}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2);margin:0 0 12px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px var(--ls) var(--c);margin-right:6px;vertical-align:3px}
+.caption{font-size:19px;line-height:1.45;font-weight:600;margin:16px 0 4px}
+.caption-sub{color:var(--tx2);margin:0 0 6px;scroll-margin-bottom:84px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.stepper{position:fixed;left:0;right:0;bottom:0;background:rgba(11,13,17,.92);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:10px 18px;display:flex;gap:12px;align-items:center;justify-content:center;z-index:20}
+.stepper .dots{display:flex;gap:6px}
+.stepper .dots span{width:9px;height:9px;border-radius:50%;background:var(--bd2);cursor:pointer;transition:all .2s}
+.stepper .dots span.on{background:var(--blue);width:22px;border-radius:5px}
+.stepper .dots span.done{background:#3d5594}
+.stepper .count{color:var(--mu);font-size:12.5px;min-width:70px;text-align:center}
+.recall{background:repeating-linear-gradient(0deg,transparent 0 27px,#1d2232 27px 28px),var(--s1);border:1px solid var(--bd2);border-left:4px solid var(--amber);border-radius:var(--r);padding:16px 20px;margin-top:22px}
+.recall h3{margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.recall .stmt{font-size:17px;font-weight:600;margin:8px 0}
+.recall ol{margin:0;padding-left:20px;color:var(--tx2)}
+.recall details summary{cursor:pointer;color:var(--mu);font-size:13px}
+details.deeper{border:1px solid var(--bd);border-radius:var(--r2);background:var(--s1);margin:14px 0 10px}
+details.deeper>summary{cursor:pointer;padding:9px 12px;color:var(--tx2);list-style:none;font-size:14px}
+details.deeper>summary::before{content:"＋ ";color:var(--blue)}
+details.deeper[open]>summary::before{content:"－ "}
+details.deeper>div{padding:2px 14px 12px;color:var(--tx2)}
+details.deeper h4{margin:12px 0 4px;color:var(--tx);font-size:13.5px}
+details.deeper ul{margin:4px 0;padding-left:20px}
+pre.json{background:#0a0c10;border:1px solid var(--bd);border-radius:var(--r2);padding:12px 14px;font:12.5px/1.55 var(--mono);overflow:auto;margin:6px 0;color:var(--tx2)}
+.k{color:var(--cyan)}
+.src{color:var(--mu);font-size:12px;margin-top:18px}
+
+.seq{position:relative;--n:5}
+.life{position:absolute;top:0;bottom:0;border-left:1.5px dashed #2c3446;transform:translateX(-.75px);transition:opacity .5s}
+.lanes,.vault{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.lane{text-align:center;padding:0 6px;transition:opacity .5s}
+.lane .hd{display:inline-flex;flex-direction:column;align-items:center;background:var(--s1);border:1.5px solid var(--pc,var(--bd2));border-radius:12px;padding:6px 14px 5px;min-width:72%}
+.lane .nm{font-weight:700;font-size:15px;line-height:1.25;color:var(--pc,var(--tx))}
+.lane .sb{font-size:12px;color:var(--mu);line-height:1.3}
+.ghost{opacity:.2}
+.rows{position:relative;padding:8px 0 6px}
+.stp{padding:3px 0;border-radius:10px;transition:opacity .45s}
+.stp.old{opacity:.36}
+.stp.cur{background:linear-gradient(90deg,transparent,rgba(122,162,247,.08) 20%,rgba(122,162,247,.08) 80%,transparent)}
+.msg{padding:2px 0}
+.lbl,.note{text-align:center;font:500 13.5px/1.35 var(--mono);color:var(--tx2);padding:0 4px;overflow-wrap:anywhere;text-shadow:0 0 3px var(--bg2),0 0 3px var(--bg2)}
+.stp.cur .lbl{color:var(--tx)}
+.note{font-weight:700;color:var(--mu);margin-top:1px}
+.note.bad{color:var(--red)}
+.trk{position:relative;height:12px}
+.ar{position:absolute;inset:0}
+.ar::before{content:"";position:absolute;left:0;right:0;top:5px;border-top:2px var(--ls) var(--c)}
+.ar::after{content:"";position:absolute;top:1px;border:5px solid transparent}
+.r .ar::after{right:-2px;border-left:9px solid var(--c);border-right:0}
+.l .ar::after{left:-2px;border-right:9px solid var(--c);border-left:0}
+.fail .ar::after{content:"✕";top:-4px;width:20px;height:20px;border:2px solid var(--red);border-radius:50%;background:var(--red-bg);color:var(--red);font:800 11px/16px var(--font);text-align:center}
+.fail.r .ar::after{right:-10px}
+.fail.l .ar::after{left:-10px}
+.stp.cur .ar::before{filter:drop-shadow(0 0 4px var(--c))}
+.env{position:absolute;top:0;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);opacity:0;pointer-events:none}
+.selfw{display:flex;justify-content:center}
+.self{display:inline-block;max-width:100%;background:var(--s2);border:1.5px solid var(--bd2);border-radius:9px;padding:3px 12px;font:600 13.5px/1.4 var(--mono);color:var(--tx2);text-align:center}
+.stp.cur .self{border-color:var(--green);box-shadow:0 0 14px rgba(158,206,106,.25)}
+.tk{color:var(--c);font-weight:700}
+.anim .r .ar{animation:drawr .6s ease var(--d) both}
+.anim .l .ar{animation:drawl .6s ease var(--d) both}
+.anim .r .env{animation:rider .6s ease var(--d) both}
+.anim .l .env{animation:ridel .6s ease var(--d) both}
+.anim .lbl,.anim .note{animation:fade .3s ease calc(var(--d) + .45s) both}
+.anim .self{animation:pop .45s cubic-bezier(.2,1.4,.4,1) var(--d) both}
+@keyframes drawr{from{clip-path:inset(-12px 100% -12px -12px)}to{clip-path:inset(-12px -12px -12px -12px)}}
+@keyframes drawl{from{clip-path:inset(-12px -12px -12px 100%)}to{clip-path:inset(-12px -12px -12px -12px)}}
+@keyframes rider{0%{left:0;opacity:1}85%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes ridel{0%{left:100%;opacity:1}85%{opacity:1}100%{left:0;opacity:0}}
+@keyframes fade{from{opacity:0}}
+.khd{position:relative;background:var(--bg2);border-top:1px solid var(--bd);padding:8px 0 0;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);font-weight:700}
+.vault{padding-top:8px;min-height:62px}
+.vcol{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-content:flex-start;padding:0 4px;transition:opacity .5s}
+.chip{display:inline-flex;align-items:center;gap:5px;font:600 11.5px/1 var(--mono);color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--bg2));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:99px;padding:4px 8px;white-space:nowrap}
+.chip i{width:6px;height:6px;border-radius:50%;background:var(--c);flex:none}
+.chip.x{border-style:dashed;background:var(--bg2);opacity:.9}
+.chip.x span{text-decoration:line-through}
+.chip.new{animation:pop .4s cubic-bezier(.2,1.4,.4,1) var(--d) both,glowc 1.2s ease-out calc(var(--d) + .3s) 2}
+.chip.star{box-shadow:0 0 0 2px var(--c),0 0 18px color-mix(in srgb,var(--c) 60%,transparent)}
+@keyframes glowc{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 70%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+.sh{display:none}
+.caption .sh,.caption-sub .sh{display:none}
+.bad{color:var(--red)}
+
+@media (max-width:760px){
+  .page{padding:16px 14px 110px}
+  h1.title{font-size:23px}
+  .caption{font-size:17px;min-height:0}
+  .analogy{padding:9px 12px;font-size:14px;gap:10px}
+  .stage{padding:12px 6px 12px;border-radius:14px}
+  .legend{font-size:12px;gap:4px 12px;padding:0 6px}
+  .lane{padding:0 2px}
+  .lane .hd{padding:5px 2px 4px;min-width:0;width:100%;border-radius:9px}
+  .lane .nm{font-size:12.5px}
+  .lane .sb{display:none}
+  .lbl,.note,.self{font-size:12px}
+  .self{padding:3px 8px}
+  .f{display:none}
+  .sh{display:inline}
+  .khd{padding-left:6px}
+  .vcol{flex-direction:column;align-items:center;justify-content:flex-start;flex-wrap:nowrap;padding:0 2px;gap:4px}
+  .chip{font:600 11px/1 var(--font);padding:3px 6px;gap:3px}
+  .chip i{display:none}
+  .stepper{gap:8px;padding:8px 10px}
+  .stepper button{white-space:nowrap;padding:8px 12px}
+  .stepper .count{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker" id="kicker"></div>
+  <h1 class="title" id="title"></h1>
+  <div class="analogy"><span class="ico" id="ico"></span><div id="analogy"></div></div>
+  <div class="stage">
+    <div class="legend" id="legend"></div>
+    <div class="seq" id="seq">
+      <div id="lives"></div>
+      <div class="lanes" id="lanes"></div>
+      <div class="rows" id="rows"></div>
+      <div class="khd" id="khd"></div>
+      <div class="vault" id="vault"></div>
+    </div>
+  </div>
+  <div class="caption" id="cap"></div>
+  <p class="caption-sub" id="sub"></p>
+  <details class="deeper"><summary id="dsum"></summary><div id="deeper"></div></details>
+  <div class="recall"><h3>Recall</h3><details><summary id="rsum"></summary><div class="stmt" id="stmt"></div><ol id="hints"></ol></details></div>
+  <p class="src" id="src"></p>
+</div>
+
+<div class="stepper"><button id="prev">← Back</button><div class="dots" id="dots"></div><span class="count" id="count"></span><button class="primary" id="next">Next →</button></div>
+
+<script>
+const LESSON = {
+  kicker: 'Sequence',
+  title: 'OAuth 2.0 code flow with PKCE, as MCP clients use it',
+  analogy: { icon: '🧥', html: 'A <b>coat check</b> where the claim tag (the code) is not enough: at drop-off you leave a <b>fingerprint</b> of a secret, and at pick-up you must show the secret itself.' },
+  knowsTitle: 'Who knows what',
+  strikeLabel: 'crossed out = does not have it',
+  parties: [
+    { id: 'atk', name: 'Attacker', sub: 'malicious app', color: 'red', enter: 5 },
+    { id: 'you', name: 'You', sub: 'browser', knows: ['pw'] },
+    { id: 'client', name: 'Client', sub: 'MCP client app' },
+    { id: 'auth', name: 'Auth server', short: 'Auth', sub: 'issues tokens' },
+    { id: 'api', name: 'API', sub: 'MCP server' }
+  ],
+  secrets: {
+    ver: { name: 'code_verifier', short: 'verifier', color: 'pink' },
+    chal: { name: 'code_challenge', short: 'challenge', color: 'purple' },
+    code: { name: 'code', short: 'code', color: 'cyan' },
+    tok: { name: 'access_token', short: 'token', color: 'green' },
+    pw: { name: 'password', short: 'password', color: 'tx2' }
+  },
+  channels: {
+    front: { label: 'via your browser (in the URL)', color: 'amber', dash: true },
+    back: { label: 'direct HTTPS', color: 'blue' },
+    user: { label: 'you, on the login page', color: 'tx2' },
+    attack: { label: 'attacker', color: 'red', dash: true }
+  },
+  steps: [
+    { msgs: [{ from: 'client', to: 'client', label: 'random {ver} → SHA-256 → {chal}', short: '{ver|verifier} → # → {chal|challenge}' }],
+      knows: [{ party: 'client', add: ['ver', 'chal'] }],
+      cap: 'You click Connect. The client makes a random {ver} and its hash, the {chal}.',
+      sub: 'The verifier stays inside the client until step 6.' },
+    { msgs: [{ from: 'client', to: 'you', channel: 'front', label: 'open browser at /authorize', short: 'open /authorize' },
+             { from: 'you', to: 'auth', channel: 'front', label: 'GET /authorize · {chal}=E9Mel…cM · method=S256', short: '{chal|challenge} · S256' }],
+      knows: [{ party: 'you', add: ['chal'] }, { party: 'auth', add: ['chal'] }],
+      cap: 'The client sends your browser to the auth server with the {chal}, never the verifier.',
+      sub: 'Through the browser everything sits in the URL. Fine here: a SHA-256 hash can’t be run backwards.' },
+    { msgs: [{ from: 'you', to: 'auth', channel: 'user', label: 'log in + Allow' }],
+      knows: [{ party: 'auth', add: ['pw'] }],
+      cap: 'You log in and click Allow, on the auth server’s own page.',
+      sub: 'Your password goes only to the auth server. The client never sees it.' },
+    { msgs: [{ from: 'auth', to: 'you', channel: 'front', label: '302 → redirect_uri?{code}=SplxlO…&state=xyz', short: '302 ?{code}=…' },
+             { from: 'you', to: 'client', channel: 'front', label: '{code} (in the URL)', short: '{code}' }],
+      knows: [{ party: 'auth', add: ['code'] }, { party: 'you', add: ['code'] }, { party: 'client', add: ['code'] }],
+      cap: 'The auth server redirects back with a one-time {code}, filed next to the challenge.',
+      sub: 'The code also rides in a URL through the browser, so assume someone can see it.' },
+    { msgs: [{ from: 'you', to: 'atk', channel: 'attack', label: 'grabs the redirect', short: 'steals {code}' },
+             { from: 'atk', to: 'auth', channel: 'attack', label: 'POST /token · {code}, no {ver}', short: '{code}, no verifier', fail: true, note: '400 invalid_grant' }],
+      knows: [{ party: 'atk', add: ['code'], strike: ['ver'] }],
+      cap: '<span class="bad">Villain:</span> a malicious app grabs the {code} and tries to trade it for a token.',
+      sub: 'It has the code but not the verifier → <b class="bad">400 invalid_grant</b>.' },
+    { msgs: [{ from: 'client', to: 'auth', channel: 'back', label: 'POST /token · {code} + {ver}=dBjft…EjXk', short: '{code} + {ver|verifier}' }],
+      knows: [{ party: 'auth', add: ['ver'] }],
+      cap: 'The real client trades the code and, for the first time, reveals the {ver}.',
+      sub: 'A direct HTTPS POST: it never passes through the browser.' },
+    { msgs: [{ from: 'auth', to: 'auth', label: 'SHA-256({ver}) = stored {chal} ✓', short: '#({ver|verifier}) = {chal|challenge} ✓' }],
+      cap: 'The auth server hashes the verifier and compares it with the stored {chal}: match ✓',
+      sub: 'Only whoever made the challenge can produce a verifier that matches it.' },
+    { msgs: [{ from: 'auth', to: 'client', channel: 'back', label: '200 · {tok} · Bearer · expires_in=3600', short: '{tok|token}' }],
+      knows: [{ party: 'auth', add: ['tok'] }, { party: 'client', add: ['tok'] }],
+      cap: 'Match → the auth server returns an {tok}.',
+      sub: 'The code is now spent: single use, short-lived (≤ 10 min recommended).' },
+    { msgs: [{ from: 'client', to: 'api', channel: 'back', label: 'Authorization: Bearer {tok}', short: 'Bearer {tok|token}' },
+             { from: 'api', to: 'client', channel: 'back', label: '200 · data', short: '200 data' }],
+      knows: [{ party: 'api', add: ['tok'] }],
+      cap: 'The client calls the API with the {tok} in the Authorization header.',
+      sub: 'The API sees only the token: never your password, the code or the verifier.' },
+    { msgs: [], review: true, star: ['ver'],
+      cap: 'The whole play: the {ver} stayed in the client until the auth server checked it.',
+      sub: 'Stolen code + no verifier = nothing. That is all PKCE adds.' }
+  ],
+  deeper: {
+    summary: 'Exact requests, parameter rules and the MCP extras',
+    html: `<h4>Authorization request (via the browser)</h4>
+<pre class="json">GET /authorize?<span class="k">response_type</span>=code&amp;<span class="k">client_id</span>=s6BhdRkqt3&amp;<span class="k">redirect_uri</span>=http%3A%2F%2F127.0.0.1%3A33418%2Fcallback
+  &amp;<span class="k">scope</span>=…&amp;<span class="k">state</span>=xyz&amp;<span class="k">resource</span>=https%3A%2F%2Fmcp.example.com
+  &amp;<span class="k">code_challenge</span>=<span style="color:var(--purple)">E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM</span>&amp;<span class="k">code_challenge_method</span>=S256</pre>
+<h4>Redirect back (via the browser)</h4>
+<pre class="json">302 Location: http://127.0.0.1:33418/callback?<span class="k">code</span>=<span style="color:var(--cyan)">SplxlOBeZQQYbYS6WxSbIA</span>&amp;<span class="k">state</span>=xyz</pre>
+<h4>Token request (direct)</h4>
+<pre class="json">POST /token   Content-Type: application/x-www-form-urlencoded
+<span class="k">grant_type</span>=authorization_code&amp;<span class="k">code</span>=<span style="color:var(--cyan)">SplxlOBeZQQYbYS6WxSbIA</span>&amp;<span class="k">redirect_uri</span>=…&amp;<span class="k">client_id</span>=s6BhdRkqt3
+&amp;<span class="k">code_verifier</span>=<span style="color:var(--pink)">dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk</span>&amp;<span class="k">resource</span>=https%3A%2F%2Fmcp.example.com
+
+200 { "access_token": "…", "token_type": "Bearer", "expires_in": 3600 }
+400 { "error": "invalid_grant" }   <span style="color:var(--mu)">← verifier doesn't match</span></pre>
+<ul>
+<li><code>code_verifier</code>: 43–128 chars from <code>A–Z a–z 0–9 - . _ ~</code>; 32 random bytes, base64url-encoded, give 43 chars.</li>
+<li><code>code_challenge = BASE64URL(SHA256(ASCII(code_verifier)))</code>. The pair above is the RFC 7636 Appendix B example (hash checked).</li>
+<li>Mismatch → <code>invalid_grant</code> (RFC 7636 §4.6). A missing verifier after a challenge must also be rejected (RFC 9700 §2.1.1).</li>
+<li><code>plain</code> (challenge = verifier) is only for clients that can't do S256; MCP requires S256.</li>
+<li>The code is single-use; RFC 6749 recommends a 10-minute maximum lifetime.</li>
+<li>MCP adds: finding the auth server from the server's protected-resource metadata (RFC 9728) and the <code>resource</code> parameter (RFC 8707), which binds the token to that MCP server.</li>
+<li>The villain is RFC 7636 §1's "authorization code interception attack": another app on the device registered the same redirect URI.</li>
+</ul>`
+  },
+  recall: {
+    summary: 'Say it from memory, then tap to check',
+    statement: 'PKCE: the client sends SHA-256({ver}) as the {chal} to /authorize and the {ver} itself to /token. The auth server issues a token only if the hash of the verifier equals the stored challenge, so a stolen code alone is useless.',
+    hints: [
+      'Client makes a random {ver} (43–128 chars) and keeps it.',
+      '/authorize, via the browser: {chal} + method S256.',
+      'Redirect back: a one-time {code} (+ state).',
+      '/token, direct: {code} + {ver}.',
+      'BASE64URL(SHA256(verifier)) = challenge → {tok}; else invalid_grant.'
+    ]
+  },
+  source: 'Sources: RFC 7636 (PKCE; example values from Appendix B), RFC 6749 §4.1, RFC 9700 (OAuth security BCP), OAuth 2.1 draft, MCP authorization spec.'
+};
+const STEPS = LESSON.steps;
+
+const P = LESSON.parties, N = P.length, IX = Object.fromEntries(P.map((p, k) => [p.id, k]));
+const $ = id => document.getElementById(id);
+const col = c => `var(--${c || 'tx2'})`;
+const pct = k => (k + .5) / N * 100;
+const fmt = s => (s || '').replace(/\{(\w+)(?:\|([^}]*))?\}/g, (m, id, t) => {
+  const s2 = LESSON.secrets[id];
+  return s2 ? `<b class="tk" style="--c:${col(s2.color)}">${t || s2.name}</b>` : m;
+});
+const two = (f, s) => s ? `<span class="f">${fmt(f)}</span><span class="sh">${fmt(s)}</span>` : fmt(f);
+const ghost = (p, n) => p.enter && n + 1 < p.enter ? ' ghost' : '';
+
+function setup() {
+  $('kicker').textContent = LESSON.kicker;
+  $('title').textContent = LESSON.title;
+  document.title = LESSON.kicker + ' · ' + LESSON.title;
+  $('ico').textContent = LESSON.analogy.icon;
+  $('analogy').innerHTML = LESSON.analogy.html;
+  $('legend').innerHTML = Object.values(LESSON.channels).map(c =>
+    `<span><i style="--c:${col(c.color)};--ls:${c.dash ? 'dashed' : 'solid'}"></i>${c.label}</span>`).join('') +
+    `<span><span class="chip x" style="--c:var(--mu)"><span>secret</span></span> ${LESSON.strikeLabel}</span>`;
+  $('seq').style.setProperty('--n', N);
+  $('khd').textContent = LESSON.knowsTitle;
+  $('dsum').textContent = LESSON.deeper.summary;
+  $('deeper').innerHTML = LESSON.deeper.html;
+  $('rsum').textContent = LESSON.recall.summary;
+  $('stmt').innerHTML = fmt(LESSON.recall.statement);
+  $('hints').innerHTML = LESSON.recall.hints.map(h => `<li>${fmt(h)}</li>`).join('');
+  $('src').textContent = LESSON.source;
+}
+
+function msgHTML(m, d) {
+  const a = IX[m.from], b = IX[m.to], ch = LESSON.channels[m.channel] || {};
+  const st = `--c:${col(ch.color)};--ls:${ch.dash ? 'dashed' : 'solid'};--d:${d}s`;
+  if (a === b) {
+    const c = pct(a), pad = c < 50 ? `padding-right:${100 - 2 * c}%` : `padding-left:${2 * c - 100}%`;
+    return `<div class="msg" style="${st}"><div class="selfw" style="${pad}"><span class="self">${two(m.label, m.short)}</span></div></div>`;
+  }
+  const lo = Math.min(a, b), span = Math.abs(b - a), box = `margin-left:${lo / N * 100}%;width:${(span + 1) / N * 100}%`;
+  return `<div class="msg" style="${st}"><div class="lbl" style="${box}">${two(m.label, m.short)}</div>` +
+    `<div class="trk ${b > a ? 'r' : 'l'}${m.fail ? ' fail' : ''}" style="margin-left:${pct(lo)}%;width:${span / N * 100}%"><div class="ar"></div><i class="env"></i></div>` +
+    (m.note ? `<div class="note${m.fail ? ' bad' : ''}" style="${box}">${fmt(m.note)}</div>` : '') + '</div>';
+}
+
+function draw(n, anim) {
+  const s = STEPS[n], gap = .75;
+  $('lives').innerHTML = P.map((p, k) => `<div class="life${ghost(p, n)}" style="left:${pct(k)}%"></div>`).join('');
+  $('lanes').innerHTML = P.map(p => `<div class="lane${ghost(p, n)}"><div class="hd" style="${p.color ? '--pc:' + col(p.color) : ''}"><span class="nm">${two(p.name, p.short)}</span><span class="sb">${p.sub || ''}</span></div></div>`).join('');
+  $('rows').innerHTML = STEPS.slice(0, n + 1).map((st, si) => st.msgs.length ?
+    `<div class="stp ${si === n || s.review ? 'cur' : 'old'}${anim && si === n ? ' anim' : ''}">${st.msgs.map((m, j) => msgHTML(m, j * gap)).join('')}</div>` : '').join('');
+  const have = P.map(p => new Map((p.knows || []).map(k => [k, { x: false, si: -1 }])));
+  STEPS.slice(0, n + 1).forEach((st, si) => (st.knows || []).forEach(d => {
+    const h = have[IX[d.party]];
+    (d.add || []).forEach(k => h.set(k, { x: false, si }));
+    (d.strike || []).forEach(k => h.set(k, { x: true, si }));
+  }));
+  const land = s.msgs.length * gap;
+  $('vault').innerHTML = P.map((p, k) => `<div class="vcol${ghost(p, n)}">${[...have[k]].map(([id, c]) => {
+    const sec = LESSON.secrets[id];
+    const cls = (c.x ? ' x' : '') + (anim && c.si === n ? ' new' : '') + ((s.star || []).includes(id) && !c.x ? ' star' : '');
+    return `<span class="chip${cls}" style="--c:${col(sec.color)};--d:${land}s"><i></i>${two(sec.name, sec.short)}</span>`;
+  }).join('')}</div>`).join('');
+}
+
+let i = 0;
+function go(n, first) {
+  const from = i;
+  i = Math.max(0, Math.min(STEPS.length - 1, n));
+  draw(i, !first && i === from + 1);
+  $('cap').innerHTML = fmt(STEPS[i].cap);
+  $('sub').innerHTML = fmt(STEPS[i].sub);
+  $('dots').innerHTML = STEPS.map((_, k) => `<span class="${k === i ? 'on' : k < i ? 'done' : ''}" onclick="go(${k})"></span>`).join('');
+  $('count').textContent = `${i + 1} / ${STEPS.length}`;
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === STEPS.length - 1;
+  location.hash = i + 1;
+  if (!first) $('sub').scrollIntoView({ block: 'nearest' });
+}
+$('prev').onclick = () => go(i - 1);
+$('next').onclick = () => go(i + 1);
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+setup();
+go((+location.hash.slice(1) || 1) - 1, true);
+</script>
+</body>
+</html>

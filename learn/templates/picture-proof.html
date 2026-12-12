@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Picture proof · 1 + 2 + … + n</title>
+<meta name="lesson:form" content="Picture proof">
+<meta name="lesson:job" content="Prove it">
+<meta name="lesson:use-for" content="a maths fact that has a shape behind it">
+<meta name="lesson:concept" content="Why 1 + 2 + … + n = n(n+1)/2">
+<meta name="lesson:edit" content="LESSON.cells(n, step) returns the grid cells {id, x, y, kind, label, ghost} per step (same id = the cell slides), LESSON.frame(n, step) the dashed outline + side labels, LESSON.equation(n, step) the equation panel HTML; LESSON.kinds = colour + legend per kind; LESSON.steps = cap + sub (+ optional n); LESSON.slider = n range on the last step">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1115;--bg2:#0b0d11;--s1:#151922;--s2:#1b2030;--s3:#222839;--bd:#2a3142;--bd2:#353d52;
+  --tx:#e8eaf0;--tx2:#b4bccd;--mu:#7f889c;
+  --blue:#7aa2f7;--purple:#bb9af7;--green:#9ece6a;--amber:#e0af68;--red:#f7768e;--cyan:#7dcfff;--pink:#ff9ecd;
+  --blue-bg:#18233d;--purple-bg:#241c3a;--green-bg:#1a2a1c;--amber-bg:#2c2416;--red-bg:#2e1a20;--cyan-bg:#132a33;
+  --r:14px;--r2:10px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--blue)}
+button.primary{background:var(--blue);color:#0b0d11;border-color:var(--blue);font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+
+.page{max-width:1180px;margin:0 auto;padding:28px 28px 120px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
+h1.title{font-size:30px;line-height:1.2;margin:6px 0 6px;letter-spacing:-.01em}
+
+.analogy{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,var(--amber-bg),transparent);border:1px solid #4a3c22;border-radius:var(--r);padding:12px 16px;margin:0 0 20px;color:var(--tx2)}
+.analogy .ico{font-size:26px}
+.analogy b{color:var(--amber)}
+
+.stage{position:relative;background:var(--bg2);border:1px solid var(--bd);border-radius:18px;padding:22px;overflow:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+.caption{font-size:19px;line-height:1.45;font-weight:600;margin:18px 0 4px}
+.caption b{color:var(--blue)}
+.caption-sub{color:var(--tx2);margin:0 0 6px;min-height:3.1em}
+.caption-sub b{color:var(--tx)}
+
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(158,206,106,.6)}100%{box-shadow:0 0 0 12px rgba(158,206,106,0)}}
+.glow{animation:glow 1.1s ease-out 2}
+
+.stepper{position:fixed;left:0;right:0;bottom:0;background:rgba(11,13,17,.92);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:10px 18px;display:flex;gap:12px;align-items:center;justify-content:center;z-index:20}
+.stepper .dots{display:flex;gap:6px}
+.stepper .dots span{width:9px;height:9px;border-radius:50%;background:var(--bd2);cursor:pointer;transition:all .2s}
+.stepper .dots span.on{background:var(--blue);width:22px;border-radius:5px}
+.stepper .dots span.done{background:#3d5594}
+.stepper .count{color:var(--mu);font-size:12.5px;min-width:70px;text-align:center}
+
+.recall{background:repeating-linear-gradient(0deg,transparent 0 27px,#1d2232 27px 28px),var(--s1);border:1px solid var(--bd2);border-left:4px solid var(--amber);border-radius:var(--r);padding:16px 20px;margin-top:22px}
+.recall h3{margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.recall .stmt{font-size:17px;font-weight:600;margin-bottom:8px}
+.recall ol{margin:0;padding-left:20px;color:var(--tx2)}
+.recall details summary{cursor:pointer;color:var(--mu);font-size:13px}
+
+details.deeper{border:1px solid var(--bd);border-radius:var(--r2);background:var(--s1);margin:10px 0}
+details.deeper>summary{cursor:pointer;padding:9px 12px;color:var(--tx2);list-style:none;font-size:14px}
+details.deeper>summary::before{content:"＋ ";color:var(--blue)}
+details.deeper[open]>summary::before{content:"－ "}
+details.deeper>div{padding:2px 14px 12px;color:var(--tx2)}
+pre.json{background:#0a0c10;border:1px solid var(--bd);border-radius:var(--r2);padding:12px 14px;font:12.5px/1.55 var(--mono);overflow:auto;margin:6px 0;color:var(--tx2)}
+
+.pp{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:center;margin-top:10px}
+#scene{display:block;width:100%;height:auto;max-height:440px}
+#scene text{font-family:var(--font)}
+.cell{transition:transform .9s cubic-bezier(.6,0,.25,1),opacity .5s}
+.cell rect{fill-opacity:.92}
+.cell text{font-weight:800;fill:#0b0d11;text-anchor:middle}
+.cell.new{animation:fadein .5s}
+@keyframes fadein{from{opacity:0}}
+.cell.lit rect{animation:lit 1.4s ease-out}
+@keyframes lit{35%{filter:brightness(1.3)}}
+#frame{transition:opacity .4s}
+#frame rect{fill:none;stroke:var(--tx);stroke-width:2.5;stroke-dasharray:7 6}
+#frame text{fill:var(--tx);font-size:16px;font-weight:700}
+#frame.lit{animation:flit 1.4s ease-out}
+@keyframes flit{35%{filter:drop-shadow(0 0 6px rgba(122,162,247,.95))}}
+.side{display:flex;flex-direction:column;gap:14px}
+.eq{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:16px 18px;font:700 25px/1.4 var(--mono);word-break:break-word}
+.eq small{display:block;font:600 11px/1.4 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-bottom:4px}
+.eq small:not(:first-child){margin-top:12px}
+.eq b{color:#fff}
+.play{display:flex;align-items:center;gap:12px;background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:12px 16px;color:var(--tx2);font-weight:600}
+.play[hidden]{display:none}
+.play input{flex:1;accent-color:var(--blue)}
+.play b{font:800 20px var(--mono);color:var(--blue);min-width:30px;text-align:right}
+.src{font-size:12px;color:var(--mu);margin:18px 0 0}
+
+@media (max-width:760px){
+  .page{padding:16px 14px 110px}
+  h1.title{font-size:23px}
+  .caption{font-size:17px}
+  .stage{padding:12px;border-radius:14px}
+  .pp{grid-template-columns:1fr;gap:10px}
+  .eq{font-size:16px;padding:10px 14px}
+  .eq small:not(:first-child){margin-top:6px}
+  .play{padding:6px 14px}
+  #frame text{font-size:22px}
+  .stepper .count{display:none}
+}
+</style></head>
+<body>
+<div class="page">
+  <div class="kicker" id="kicker"></div>
+  <h1 class="title" id="title"></h1>
+  <div class="analogy" id="analogy"></div>
+  <div class="stage">
+    <div class="legend" id="legend"></div>
+    <div class="pp">
+      <svg id="scene" viewBox="0 0 540 400" role="img" aria-label="squares that move to prove the sum"><g id="cells"></g><g id="frame"><rect rx="6"/><text id="wide" text-anchor="middle"></text><text id="tall"></text></g></svg>
+      <div class="side">
+        <div class="eq" id="eq"></div>
+        <label class="play" id="play" hidden>n <input type="range" id="n"><b id="nv"></b></label>
+      </div>
+    </div>
+  </div>
+  <p class="caption" id="cap"></p>
+  <p class="caption-sub" id="sub"></p>
+  <details class="deeper"><summary id="deeperSum"></summary><div id="deeper"></div></details>
+  <div class="recall"><h3>Recall</h3><div class="stmt" id="stmt"></div><details><summary>Show the hints</summary><ol id="hints"></ol></details></div>
+  <p class="src" id="src"></p>
+</div>
+<div class="stepper"><button id="back">← Back</button><div class="dots" id="dots"></div><span class="count" id="count"></span><button class="primary" id="next">Next →</button></div>
+<script>
+const LESSON = {
+  form: 'Picture proof',
+  title: 'Why is 1 + 2 + … + 100 = 5050?',
+  analogy: { icon: '🧱', bold: 'Two identical staircases', text: 'snap together into a box. Count the box, take half.' },
+  kinds: {
+    stair: { color: 'var(--blue)', label: 'the staircase you want to count' },
+    copy: { color: 'var(--amber)', label: 'an identical copy' }
+  },
+  n: 5,
+  slider: { min: 1, max: 12 },
+  steps: [
+    { cap: 'Count the squares: <b>1 + 2 + 3 + 4 + 5</b>.', sub: 'You could add them one by one. Let the picture do it instead.' },
+    { cap: 'Make an identical copy of the staircase.', sub: 'Same squares, same total.' },
+    { cap: 'Turn the copy upside down and slot it on top.', sub: 'A blue column of height k meets an amber column of height 6 − k. No gaps.' },
+    { cap: 'Together they fill a <b>5 × 6 rectangle</b>: 30 squares.', sub: 'Two equal staircases, so one is <b>30 ÷ 2 = 15</b>.' },
+    { cap: 'The move works for any n: an <b>n × (n + 1)</b> rectangle.', sub: 'So 1 + 2 + … + n = <b>n(n + 1) ÷ 2</b>. For n = 100 that is 5050.' },
+    { cap: 'Your turn: drag n and watch the rectangle rebuild.', sub: 'It is always n wide and n + 1 tall, so the half is always the sum.' }
+  ],
+  cells(n, step) {
+    const stair = [], copy = [];
+    for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
+      stair.push({ id: `s${i}-${j}`, x: i, y: n - j, kind: 'stair', label: step <= 2 && j === i ? i + 1 : '' });
+      if (step === 1) copy.push({ id: `c${i}-${j}`, x: i, y: n - j, kind: 'copy', ghost: true });
+      else if (step === 2) copy.push({ id: `c${i}-${j}`, x: n + 1 + i, y: n - j, kind: 'copy' });
+      else copy.push({ id: `c${i}-${j}`, x: n - 1 - i, y: j, kind: 'copy' });
+    }
+    return stair.concat(copy);
+  },
+  frame(n, step) {
+    if (step < 4) return null;
+    const general = step === 5;
+    return { x: 0, y: 0, w: n, h: n + 1, wide: general ? 'n' : n + ' wide', tall: general ? 'n + 1' : (n + 1) + ' tall' };
+  },
+  equation(n, step) {
+    const t = n <= 6 ? Array.from({ length: n }, (_, i) => i + 1).join(' + ') : '1 + 2 + … + ' + n;
+    const box = n * (n + 1), half = box / 2;
+    if (step === 1) return `<small>Count the blue squares</small><span class="k-stair">${t}</span> = ?`;
+    if (step === 2) return `<small>Two identical staircases</small><span class="k-stair">${t}</span><br>+ <span class="k-copy">${t}</span>`;
+    if (step === 3) return `<small>Every column</small><span class="k-stair">k</span> + <span class="k-copy">(${n + 1} − k)</span> = ${n + 1}`;
+    if (step === 5) return `<small>Any n</small><span class="k-stair">1 + 2 + … + n</span><br>= <b>n(n + 1) ÷ 2</b><small>n = 100</small>100 × 101 ÷ 2 = <b>5050</b>`;
+    return `<small>The rectangle</small>${n} × ${n + 1} = ${box}<small>One staircase</small>${box} ÷ 2 = <b>${half}</b><br><span class="k-stair">${t}</span> = <b>${half}</b>`;
+  },
+  deeper: {
+    summary: 'The same proof in symbols, and its cousins',
+    html: `<pre class="json">S  = 1 + 2 + … + n
+S  = n + (n−1) + … + 1        (the copy, turned around)
+2S = (n+1) + (n+1) + … + (n+1) = n(n+1)
+S  = n(n+1)/2</pre><ul>
+<li>Pair the ends: 1 + 100, 2 + 99, … gives 50 pairs of 101 = 5050. Same picture, read sideways.</li>
+<li>Induction check: n(n+1)/2 + (n+1) = (n+1)(n+2)/2, so if it holds for n it holds for n + 1.</li>
+<li>Cousin: 1 + 3 + 5 + … + (2n−1) = n². Each odd number is an L that wraps a square one size bigger.</li>
+<li>Where you meet it: n + 1 items have n(n+1)/2 pairs, e.g. comparing every product with every other one.</li></ul>`
+  },
+  recall: {
+    stmt: '1 + 2 + … + n = n(n + 1) / 2. Prove it with a picture.',
+    hints: [
+      'Draw the sum as a staircase: columns of height 1, 2, …, n.',
+      'Make an identical copy and turn it upside down.',
+      'Slot it onto the first: every column is now n + 1 tall, no gaps.',
+      'That is an n × (n + 1) rectangle. Two staircases = n(n + 1), so one = n(n + 1) / 2.'
+    ]
+  },
+  source: 'Classic proof without words (see Nelsen, Proofs Without Words, 1993). The Gauss schoolroom story is folklore; the maths is exact.'
+};
+const STEPS = LESSON.steps;
+
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg', W = 540, H = 400, PAD = 12, PADX = 74, PADY = 34, MAXU = 56;
+let cur = 0, sliderN = LESSON.n, drawn = false;
+
+$('kicker').textContent = LESSON.form;
+$('title').textContent = LESSON.title;
+$('analogy').innerHTML = `<span class="ico">${LESSON.analogy.icon}</span><span><b>${LESSON.analogy.bold}</b> ${LESSON.analogy.text}</span>`;
+$('legend').innerHTML = Object.values(LESSON.kinds).map((k) => `<span><i style="background:${k.color}"></i>${k.label}</span>`).join('');
+document.head.insertAdjacentHTML('beforeend', `<style>${Object.entries(LESSON.kinds).map(([k, v]) => `.k-${k}{color:${v.color}}`).join('')}</style>`);
+$('deeperSum').textContent = LESSON.deeper.summary;
+$('deeper').innerHTML = LESSON.deeper.html;
+$('stmt').textContent = LESSON.recall.stmt;
+$('hints').innerHTML = LESSON.recall.hints.map((h) => `<li>${h}</li>`).join('');
+$('src').textContent = LESSON.source;
+$('dots').innerHTML = STEPS.map((_, k) => `<span data-k="${k}"></span>`).join('');
+Object.assign($('n'), { min: LESSON.slider.min, max: LESSON.slider.max, value: sliderN });
+
+function retrigger(els, cls) {
+  els.forEach((e) => e.classList.remove(cls));
+  void document.body.offsetWidth;
+  els.forEach((e) => e.classList.add(cls));
+}
+
+function render(glow) {
+  const step = cur + 1, last = cur === STEPS.length - 1;
+  const n = last ? sliderN : STEPS[cur].n || LESSON.n;
+  const list = LESSON.cells(n, step), fr = LESSON.frame ? LESSON.frame(n, step) : null;
+  const b = [Infinity, Infinity, -Infinity, -Infinity];
+  const grow = (x, y, w, h) => { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x + w); b[3] = Math.max(b[3], y + h); };
+  list.forEach((c) => grow(c.x, c.y, 1, 1));
+  if (fr) grow(fr.x, fr.y, fr.w, fr.h);
+  const px = fr ? PADX : PAD, py = fr ? PADY : PAD;
+  const u = Math.min(MAXU, (W - 2 * px) / (b[2] - b[0]), (H - 2 * py) / (b[3] - b[1]));
+  const ox = (W - (b[2] - b[0]) * u) / 2 - b[0] * u, oy = (H - (b[3] - b[1]) * u) / 2 - b[1] * u;
+
+  const g = $('cells'), keep = new Set(), fresh = [], moved = [];
+  list.forEach((c) => {
+    keep.add(c.id);
+    let el = g.querySelector(`[data-id="${c.id}"]`);
+    const at = `${c.x},${c.y},${!!c.ghost}`;
+    if (!el) {
+      el = document.createElementNS(NS, 'g');
+      el.setAttribute('class', 'cell');
+      el.dataset.id = c.id;
+      el.innerHTML = '<rect x=".05" y=".05" width=".9" height=".9" rx=".16"/><text x=".5" y=".5" dy=".36em" font-size=".42"></text>';
+      el.style.transition = 'none';
+      g.appendChild(el);
+      fresh.push(el);
+      if (drawn && !c.ghost) el.classList.add('new');
+    } else if (el.dataset.at !== at) moved.push(el);
+    el.dataset.at = at;
+    el.dataset.x = c.x;
+    el.style.transitionDelay = el.firstChild.style.animationDelay = '0s';
+    el.style.transform = `translate(${ox + c.x * u}px,${oy + c.y * u}px) scale(${u})`;
+    el.style.opacity = c.ghost ? 0 : 1;
+    el.firstChild.style.fill = LESSON.kinds[c.kind].color;
+    el.lastChild.textContent = c.label ?? '';
+  });
+  g.querySelectorAll('.cell').forEach((e) => { if (!keep.has(e.dataset.id)) e.remove(); });
+  if (fresh.length) { void g.getBoundingClientRect(); fresh.forEach((e) => (e.style.transition = '')); }
+  if (glow) {
+    const minX = Math.min(...moved.map((e) => +e.dataset.x));
+    moved.forEach((e) => (e.style.transitionDelay = e.firstChild.style.animationDelay = `${(e.dataset.x - minX) * 0.06}s`));
+    retrigger(moved, 'lit');
+  }
+
+  const f = $('frame'), key = fr ? Object.values(fr).join() : '';
+  f.style.opacity = fr ? 1 : 0;
+  if (fr) {
+    const r = f.firstChild, x = ox + fr.x * u, y = oy + fr.y * u, w = fr.w * u, h = fr.h * u;
+    Object.entries({ x: x - 3, y: y - 3, width: w + 6, height: h + 6 }).forEach(([k, v]) => r.setAttribute(k, v));
+    Object.assign($('wide'), { textContent: fr.wide }).setAttribute('x', x + w / 2);
+    $('wide').setAttribute('y', y + h + 28);
+    Object.assign($('tall'), { textContent: fr.tall }).setAttribute('x', x + w + 14);
+    $('tall').setAttribute('y', y + h / 2 + 6);
+    if (glow && key !== f.dataset.key) retrigger([f], 'lit');
+  }
+  f.dataset.key = key;
+
+  $('eq').innerHTML = LESSON.equation(n, step);
+  if (glow) retrigger([$('eq')], 'glow');
+  $('play').hidden = !last;
+  $('nv').textContent = n;
+}
+
+function go(k) {
+  cur = Math.max(0, Math.min(STEPS.length - 1, k));
+  $('cap').innerHTML = STEPS[cur].cap;
+  $('sub').innerHTML = STEPS[cur].sub || '';
+  [...$('dots').children].forEach((d, i) => (d.className = i === cur ? 'on' : i < cur ? 'done' : ''));
+  $('count').textContent = `${cur + 1} / ${STEPS.length}`;
+  $('back').disabled = cur === 0;
+  $('next').disabled = cur === STEPS.length - 1;
+  render(drawn);
+  drawn = true;
+  try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+}
+
+$('back').onclick = () => go(cur - 1);
+$('next').onclick = () => go(cur + 1);
+$('dots').onclick = (e) => { if (e.target.dataset.k) go(+e.target.dataset.k); };
+$('n').oninput = (e) => { sliderN = +e.target.value; render(false); };
+addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') go(cur + 1);
+  if (e.key === 'ArrowLeft') go(cur - 1);
+});
+go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body></html>

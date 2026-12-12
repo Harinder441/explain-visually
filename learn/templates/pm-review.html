@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PM review · Pantry Pal: the cooking app's ask-anything assistant</title>
+<meta name="lesson:form" content="PM review">
+<meta name="lesson:job" content="See the whole">
+<meta name="lesson:use-for" content="showing a PM everything a feature can do, screenshot by screenshot, plus what it can't do and what is open before launch">
+<meta name="lesson:concept" content="Pantry Pal: the cooking app's ask-anything assistant, what it answers and the buttons it shows">
+<meta name="lesson:edit" content="LESSON only: title, kicker, analogy, chips, verdict {status go|wait|no, label, headline, sub, stats [{n, label, area?}], mustSee}, areas (id → name + colour), labels (evidence badges), sections [{id, area, title, sub, caps [{title, shot = screenshots/<file>.jpg, ask, did, kind, buttons [{label, does}], time, label, note}]}], scenarios {title, sub, rows [{kind, example, who, get, shot?}]}, cant {title, sub, rows [{what, why, instead, label}]}, open {title, sub, rows [{item, who, blocks}]}, engineers (footer lines), source. A missing screenshot draws a mock chat from ask + buttons.">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1115;--bg2:#0b0d11;--s1:#151922;--s2:#1b2030;--s3:#222839;--bd:#2a3142;--bd2:#353d52;
+  --tx:#e8eaf0;--tx2:#b4bccd;--mu:#7f889c;
+  --blue:#7aa2f7;--purple:#bb9af7;--green:#9ece6a;--amber:#e0af68;--red:#f7768e;--cyan:#7dcfff;--pink:#ff9ecd;
+  --r:14px;--r2:10px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+.page{max-width:1240px;margin:0 auto;padding:28px 28px 80px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
+h1{font-size:30px;line-height:1.2;margin:6px 0 10px;letter-spacing:-.01em}
+h2{font-size:22px;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+h2 i{width:12px;height:12px;border-radius:4px;display:inline-block;flex:none}
+.sub{color:var(--tx2);margin:0 0 16px}
+.analogy{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,#2c2416,transparent);border:1px solid #4a3c22;border-radius:var(--r);padding:11px 16px;margin:0 0 14px;color:var(--tx2)}
+.analogy .ico{font-size:24px}.analogy b{color:var(--amber)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.chip{font-size:12.5px;color:var(--tx2);border:1px solid var(--bd);background:var(--s1);border-radius:99px;padding:3px 11px}
+
+.verdict{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;background:var(--bg2);border:1px solid var(--bd);border-left:5px solid var(--st);border-radius:18px;padding:20px 22px;margin:0 0 14px}
+.verdict .st{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0b0d11;background:var(--st);border-radius:99px;padding:2px 11px}
+.verdict .hl{font-size:21px;font-weight:650;line-height:1.35;margin:10px 0 6px}
+.verdict .vs{color:var(--tx2);margin:0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-content:start}
+.stat{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-size:26px;line-height:1.15;color:var(--c,var(--tx))}
+.stat span{color:var(--tx2);font-size:13px}
+.must{background:#2a1a20;border:1px solid #5a2c3a;border-radius:var(--r);padding:11px 16px;color:var(--tx);margin:0 0 22px}
+.must b{color:var(--pink)}
+
+.nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;padding:10px 0;margin:0 0 8px;background:rgba(15,17,21,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
+.nav a{font-size:13px;text-decoration:none;color:var(--tx2);border:1px solid var(--bd);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.nav a:hover{border-color:var(--c,var(--blue));color:var(--tx)}
+.nav a i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:6px;background:var(--c)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2);margin:0 0 26px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+section{margin:0 0 40px;scroll-margin-top:60px}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cap{background:var(--s1);border:1px solid var(--bd);border-top:3px solid var(--c);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.cap .frame{background:#0b0d11;border-bottom:1px solid var(--bd);cursor:zoom-in;aspect-ratio:16/10;overflow:hidden;position:relative}
+.cap .frame img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.gallery.shots{grid-template-columns:minmax(0,1fr)}
+.shots .cap{display:grid;grid-template-columns:400px minmax(0,1fr)}
+.shots .cap.wide{grid-template-columns:minmax(0,60%) minmax(0,1fr)}
+.shots .cap .frame{aspect-ratio:auto;max-height:560px;border-bottom:0;border-right:1px solid var(--bd);background:#fff;align-self:start}
+.shots .cap .frame img{height:auto;object-fit:contain}
+.shots .cap .frame:has(.mock){aspect-ratio:4/5;background:#0b0d11}
+.cap .frame .zoom{position:absolute;right:8px;bottom:8px;font-size:11.5px;background:rgba(11,13,17,.85);border:1px solid var(--bd2);border-radius:8px;padding:2px 8px;color:var(--tx2)}
+.cap .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:9px}
+.cap h3{margin:0;font-size:17px;line-height:1.3;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ask{font-size:14.5px;background:var(--s2);border:1px solid var(--bd2);border-radius:12px 12px 12px 3px;padding:7px 12px;color:var(--tx)}
+.ask::before{content:"User asks · ";color:var(--mu);font-size:12px}
+.did{color:var(--tx2);font-size:14px;margin:0}
+.did b{color:var(--tx)}
+.btns{display:flex;flex-direction:column;gap:5px}
+.btn{display:flex;gap:9px;align-items:baseline;font-size:13.5px;color:var(--tx2)}
+.btn span{flex:none;font-size:12.5px;font-weight:600;color:var(--tx);border:1px solid var(--c);border-radius:8px;padding:1px 9px;white-space:nowrap}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mu)}
+.meta em{font-style:normal;border:1px solid var(--bd);border-radius:6px;padding:0 7px}
+.badge{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;color:#0b0d11;background:var(--bc);border-radius:99px;padding:1px 8px}
+.note{font-size:13px;color:var(--amber);margin:0}
+
+.mock{position:absolute;inset:0;padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,#141823,#0e1118)}
+.mock .bar{display:flex;gap:5px;align-items:center;font-size:11px;color:var(--mu)}
+.mock .bar i{width:8px;height:8px;border-radius:50%;background:var(--bd2)}
+.mock .q{align-self:flex-end;max-width:80%;background:var(--c);color:#0b0d11;border-radius:12px 12px 3px 12px;padding:6px 11px;font-size:13px;font-weight:600}
+.mock .a{max-width:85%;background:var(--s3);border-radius:12px 12px 12px 3px;padding:8px 11px;display:flex;flex-direction:column;gap:5px}
+.mock .a s{display:block;height:7px;border-radius:4px;background:var(--bd2);text-decoration:none}
+.mock .pills{display:flex;gap:6px;flex-wrap:wrap}
+.mock .pills b{font-size:11px;border:1px solid var(--c);border-radius:7px;padding:1px 8px;color:var(--tx)}
+.mock .tag{margin-top:auto;font-size:11px;color:var(--mu)}
+
+.tbl{overflow-x:auto;border:1px solid var(--bd);border-radius:var(--r);background:var(--s1)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--bd)}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);background:var(--s2);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.k{font-weight:600;color:var(--tx)}
+td{color:var(--tx2)}
+td .ex{color:var(--tx);font-style:italic}
+
+.cant{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.no{background:var(--s1);border:1px solid var(--bd);border-left:4px solid var(--red);border-radius:12px;padding:12px 16px}
+.no h4{margin:0 0 4px;font-size:15.5px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.no h4::before{content:"✗";color:var(--red);margin-right:8px}
+.no h4 span.t{flex:1}
+.no p{margin:3px 0 0;font-size:13.5px;color:var(--tx2)}
+.no p b{color:var(--tx);font-weight:600}
+
+.open{display:flex;flex-direction:column;gap:8px}
+.oi{display:flex;gap:12px;align-items:baseline;background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:10px 14px}
+.oi .n{flex:none;font-weight:700;color:var(--mu);font-size:13px;min-width:28px}
+.oi .w{flex:1;color:var(--tx)}
+.oi .w small{display:block;color:var(--tx2);font-size:13px}
+.oi .bl{flex:none;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-radius:99px;padding:1px 9px}
+.oi .bl.y{background:var(--red);color:#0b0d11}.oi .bl.n{border:1px solid var(--bd2);color:var(--tx2)}
+
+details.eng{border:1px solid var(--bd);border-radius:var(--r2);background:var(--s1);margin:30px 0 0}
+details.eng>summary{cursor:pointer;padding:9px 12px;color:var(--tx2);list-style:none;font-size:14px}
+details.eng>summary::before{content:"＋ ";color:var(--blue)}
+details.eng[open]>summary::before{content:"－ "}
+details.eng ul{margin:0;padding:2px 14px 12px 32px;color:var(--tx2);font-size:13.5px}
+.source{color:var(--mu);font-size:12.5px;margin-top:12px}
+
+.lb{position:fixed;inset:0;z-index:50;background:rgba(5,6,9,.92);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:20px;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:86vh;border-radius:10px;border:1px solid var(--bd2)}
+.lb div{color:var(--tx2);font-size:14px;text-align:center;max-width:900px}
+
+@media (max-width:900px){.verdict{grid-template-columns:1fr}.gallery,.cant{grid-template-columns:1fr}.shots .cap,.shots .cap.wide{display:flex}.shots .cap .frame{border-right:0;border-bottom:1px solid var(--bd);max-height:480px}}
+@media (max-width:520px){.page{padding:18px 14px 60px}h1{font-size:24px}.verdict{padding:16px}.verdict .hl{font-size:18px}.stat b{font-size:22px}.nav{position:static}}
+</style>
+</head>
+<body>
+<div class="page" id="app"></div>
+<div class="lb" id="lb"><img alt=""><div></div></div>
+<script>
+const LESSON = {
+  kicker: 'Sample review · fictional app · Pantry Pal',
+  title: 'Pantry Pal now answers "what can I cook?" and "change this recipe for me"',
+  analogy: { ico: '🧑‍🍳', text: 'Like a <b>friend in the kitchen who knows the cookbook by heart</b>: they tell you what to do and set the timer, but you still do the shopping.' },
+  chips: ['Sample review', 'Fictional app and data', 'Template sample: swap every word in LESSON'],
+  verdict: {
+    status: 'wait', label: 'Ready for review',
+    headline: 'One ask-anything box in the recipe app: it finds dishes from what you have, rewrites recipes, and helps while you cook.',
+    sub: 'Every answer comes with buttons that do the next step for you. It never buys anything or gives medical diet advice.',
+    stats: [
+      { n: '8', label: 'things it can do, in 3 areas', area: 'find' },
+      { n: '5', label: 'kinds of buttons', area: 'actions' },
+      { n: '≈3 s', label: 'typical answer time (illustrative)', area: 'cook' },
+      { n: '0', label: 'groceries it can buy', area: 'cant' },
+    ],
+    mustSee: '<b>Recipe-only by design:</b> it changes your copy of a recipe and your shopping list, never the original recipe, and never your health plan.',
+  },
+  areas: {
+    find: { name: 'Finding a dish', color: '#7aa2f7' },
+    change: { name: 'Changing a recipe', color: '#9ece6a' },
+    cook: { name: 'While you cook', color: '#7dcfff' },
+    actions: { name: 'Buttons', color: '#e0af68' },
+    cant: { name: 'Can\'t do', color: '#f7768e' },
+  },
+  labels: {
+    seen: { name: 'Seen in test', color: '#9ece6a' },
+    code: { name: 'From the spec', color: '#7aa2f7' },
+    described: { name: 'Described, not shot', color: '#7f889c' },
+  },
+  sections: [
+    { id: 'find', area: 'find', title: 'What can I cook?', sub: 'Answers come from the app\'s own recipe library, matched to what you say you have.', caps: [
+      { title: 'Cook from what you have', shot: 'screenshots/pantry-1.jpg', ask: 'What can I cook with eggs and spinach?', did: 'Listed <b>3 recipes</b> that use both, quickest first: a frittata, a shakshuka and a spinach omelette.', kind: 'Recipe cards', buttons: [{ label: 'Open recipe', does: 'opens that recipe' }, { label: 'Add to shopping list', does: 'adds the missing items, like feta' }], time: '≈3 s', label: 'seen' },
+      { title: 'Fits the time you have', shot: 'screenshots/pantry-2.jpg', ask: 'Something for dinner in under 20 minutes?', did: 'Filtered by total time and showed <b>4 recipes</b>, each with its minutes on the card.', kind: 'Recipe cards', buttons: [{ label: 'Open recipe', does: 'opens that recipe' }], time: '≈3 s', label: 'seen' },
+      { title: 'Nothing matches', shot: 'screenshots/pantry-3.jpg', ask: 'What can I make with only ketchup and rice?', did: 'Said plainly there is <b>no recipe</b> for just those two and suggested one item to add.', kind: 'Text', buttons: [{ label: 'Add to shopping list', does: 'adds the suggested item' }], time: '≈2 s', label: 'described' },
+    ] },
+    { id: 'change', area: 'change', title: 'Can it change a recipe?', sub: 'Changes go into your own copy; the original recipe stays as written.', caps: [
+      { title: 'Scale for more people', shot: 'screenshots/pantry-4.jpg', ask: 'Make this recipe for 6.', did: 'Turned the 4-serving lasagne into <b>6 servings</b>: every amount × 1.5, baking time unchanged.', kind: 'Ingredient list', buttons: [{ label: 'Scale recipe', does: 'saves the 6-serving copy' }, { label: 'Add to shopping list', does: 'adds the new amounts' }], time: '≈3 s', label: 'seen' },
+      { title: 'Swap an ingredient', shot: 'screenshots/pantry-5.jpg', ask: 'Swap butter for something vegan.', did: 'Suggested <b>olive oil</b> for the sauce and <b>vegan block butter</b> for the pastry, with the amount for each.', kind: 'Text + list', buttons: [{ label: 'Apply swap', does: 'rewrites your copy of the recipe' }], time: '≈4 s', label: 'seen' },
+      { title: 'Convert units', shot: 'screenshots/pantry-6.jpg', ask: 'Show this in grams, not cups.', did: 'Rewrote the ingredient list in <b>grams and millilitres</b>, rounded to the nearest 5.', kind: 'Ingredient list', buttons: [{ label: 'Apply', does: 'saves the metric copy' }], time: '≈2 s', label: 'code' },
+    ] },
+    { id: 'cook', area: 'cook', title: 'Does it help while I cook?', sub: 'Answers come from the step you are on in the open recipe.', caps: [
+      { title: 'How long for this step', shot: 'screenshots/pantry-7.jpg', ask: 'How long do I rest the dough?', did: 'Read step 4 of the open recipe: <b>30 minutes</b>, covered, at room temperature.', kind: 'Text', buttons: [{ label: 'Start timer', does: 'starts a 30-minute timer' }], time: '≈2 s', label: 'seen' },
+      { title: 'What does this word mean', shot: 'screenshots/pantry-8.jpg', ask: 'What does "fold in" mean?', did: 'Explained it in <b>two short sentences</b> and pointed to the step where it is used.', kind: 'Text', buttons: [{ label: 'Go to step', does: 'jumps to step 6' }], time: '≈2 s', label: 'described' },
+    ] },
+  ],
+  scenarios: { title: 'How different questions are handled', sub: 'The assistant picks the part from the question; a mixed question gets both.', rows: [
+    { kind: 'What to cook', example: 'Eggs, spinach, feta: what now?', who: 'Recipe finder', get: 'Recipe cards + Open recipe' },
+    { kind: 'Change a recipe', example: 'Make this for 6 and dairy-free', who: 'Recipe editor', get: 'A rewritten copy + Scale recipe' },
+    { kind: 'Mid-cook', example: 'Is the oven still at 200 °C for step 5?', who: 'Step helper', get: 'One line + Start timer' },
+    { kind: 'Both in one', example: 'Something quick with chicken, for 6?', who: 'Finder, then editor', get: 'Recipe cards, then the scaled copy' },
+    { kind: 'Typo', example: 'how long do i rest the doguh', who: 'Step helper', get: 'Answers the meant question' },
+  ] },
+  cant: { title: 'What it cannot do', sub: 'Major limits only.', rows: [
+    { what: 'Medical or diet advice', why: 'It is not a dietitian; allergies and health plans need a professional.', instead: 'It can hide recipes with an ingredient you list.', label: 'code' },
+    { what: 'Buy groceries', why: 'It has no shop or payment connection.', instead: 'Add to shopping list, then shop as usual.', label: 'code' },
+    { what: 'Edit the original recipe', why: 'Recipes belong to their authors.', instead: 'Every change goes into your own copy.', label: 'code' },
+    { what: 'See what is in your fridge', why: 'It only knows what you type.', instead: 'List your ingredients in the question.', label: 'described' },
+  ] },
+  open: { title: 'Open before launch', sub: 'All items are part of the fictional sample.', rows: [
+    { item: 'Safety review of the "no medical advice" answer', who: 'Content team', blocks: true },
+    { item: 'Timer keeps running when the phone locks', who: 'Mobile engineering', blocks: true },
+    { item: 'Rounding for very small scaled amounts (a pinch × 1.5)', who: 'Recipe team', blocks: false },
+  ] },
+  engineers: ['Sample content: replace with build ids, branches and test report links.'],
+  source: 'Source: fictional sample review of a made-up app (Pantry Pal); every recipe, number and screenshot path is illustrative.',
+};
+
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const area = (id) => LESSON.areas[id] || { name: id, color: '#7f889c' };
+const badge = (id) => { const l = LESSON.labels[id]; return l ? `<span class="badge" style="--bc:${l.color}">${esc(l.name)}</span>` : ''; };
+const ST = { go: '#9ece6a', wait: '#e0af68', no: '#f7768e' };
+const L = LESSON;
+
+function mock(c) {
+  return `<div class="mock"><div class="bar"><i></i><i></i><i></i>&nbsp;Assistant</div>
+<div class="q">${esc(c.ask)}</div><div class="a"><s style="width:92%"></s><s style="width:70%"></s><s style="width:80%"></s></div>
+${c.buttons?.length ? `<div class="pills">${c.buttons.map((b) => `<b>${esc(b.label)}</b>`).join('')}</div>` : ''}
+<div class="tag">screenshot to add: ${esc(c.shot || '—')}</div></div>`;
+}
+
+function capCard(c, color) {
+  const btns = c.buttons?.length ? `<div class="btns">${c.buttons.map((b) => `<div class="btn"><span>${esc(b.label)}</span>${esc(b.does)}</div>`).join('')}</div>` : '';
+  return `<article class="cap" style="--c:${color}">
+<div class="frame" data-shot="${esc(c.shot)}" data-cap="${esc(c.title)}">${c.shot ? `<img loading="lazy" src="${esc(c.shot)}" alt="${esc(c.title)}"><span class="zoom">tap to enlarge</span>` : mock(c)}</div>
+<div class="body"><h3>${esc(c.title)}${badge(c.label)}</h3>
+${c.ask ? `<div class="ask">${esc(c.ask)}</div>` : ''}
+<p class="did">${c.did}</p>${btns}
+${c.note ? `<p class="note">${c.note}</p>` : ''}
+<div class="meta">${c.kind ? `<em>Answer: ${esc(c.kind)}</em>` : ''}${c.time ? `<em>${esc(c.time)}</em>` : ''}</div></div></article>`;
+}
+
+function render() {
+  const v = L.verdict;
+  const navItems = [...L.sections.map((s) => [s.id, s.title, area(s.area).color]), ['scenarios', L.scenarios.title, '#7dcfff'], ['cant', L.cant.title, area('cant').color], ['open', L.open.title, '#e0af68']];
+  const legendAreas = Object.values(L.areas).map((a) => `<span><i style="background:${a.color}"></i>${esc(a.name)}</span>`).join('');
+  const legendLabels = Object.values(L.labels).map((l) => `<span><i style="background:${l.color};border-radius:50%"></i>${esc(l.name)}</span>`).join('');
+  app.innerHTML = `
+<div class="kicker">${esc(L.kicker)}</div><h1>${esc(L.title)}</h1>
+<div class="analogy"><span class="ico">${L.analogy.ico}</span><span>${L.analogy.text}</span></div>
+<div class="chips">${L.chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>
+<div class="verdict" style="--st:${ST[v.status] || ST.wait}"><div><span class="st">${esc(v.label)}</span><div class="hl">${esc(v.headline)}</div><p class="vs">${esc(v.sub)}</p></div>
+<div class="stats">${v.stats.map((s) => `<div class="stat" style="--c:${area(s.area).color}"><b>${esc(s.n)}</b><span>${esc(s.label)}</span></div>`).join('')}</div></div>
+${v.mustSee ? `<div class="must">${v.mustSee}</div>` : ''}
+<nav class="nav">${navItems.map(([id, t, c]) => `<a href="#${id}" style="--c:${c}"><i></i>${esc(t)}</a>`).join('')}</nav>
+<div class="legend">${legendAreas}<span style="color:var(--mu)">·</span>${legendLabels}</div>
+${L.sections.map((s) => { const a = area(s.area); return `<section id="${s.id}"><h2><i style="background:${a.color}"></i>${esc(s.title)}</h2><p class="sub">${esc(s.sub)}</p>
+<div class="gallery shots">${s.caps.map((c) => capCard(c, a.color)).join('')}</div></section>`; }).join('')}
+<section id="scenarios"><h2><i style="background:#7dcfff"></i>${esc(L.scenarios.title)}</h2><p class="sub">${esc(L.scenarios.sub)}</p>
+<div class="tbl"><table><thead><tr><th>Kind of question</th><th>Example</th><th>Who answers</th><th>What the user gets</th></tr></thead><tbody>
+${L.scenarios.rows.map((r) => `<tr><td class="k">${esc(r.kind)}</td><td><span class="ex">“${esc(r.example)}”</span></td><td>${esc(r.who)}</td><td>${esc(r.get)}${r.shot ? ` · <a href="#" data-shot="${esc(r.shot)}" data-cap="${esc(r.kind)}">see it</a>` : ''}</td></tr>`).join('')}
+</tbody></table></div></section>
+<section id="cant"><h2><i style="background:${area('cant').color}"></i>${esc(L.cant.title)}</h2><p class="sub">${esc(L.cant.sub)}</p>
+<div class="cant">${L.cant.rows.map((r) => `<div class="no"><h4><span class="t">${esc(r.what)}</span>${badge(r.label)}</h4><p>${esc(r.why)}</p>${r.instead ? `<p><b>Instead:</b> ${esc(r.instead)}</p>` : ''}</div>`).join('')}</div></section>
+<section id="open"><h2><i style="background:#e0af68"></i>${esc(L.open.title)}</h2>${L.open.sub ? `<p class="sub">${esc(L.open.sub)}</p>` : ''}
+<div class="open">${L.open.rows.map((r, i) => `<div class="oi"><span class="n">${i + 1}</span><span class="w">${esc(r.item)}<small>${esc(r.who)}</small></span><span class="bl ${r.blocks ? 'y' : 'n'}">${r.blocks ? 'blocks launch' : 'not blocking'}</span></div>`).join('')}</div></section>
+<details class="eng"><summary>For engineers</summary><ul>${L.engineers.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></details>
+<div class="source">${esc(L.source)}</div>`;
+
+  app.querySelectorAll('.frame img').forEach((img) => {
+    const fit = () => img.closest('.cap').classList.toggle('wide', img.naturalWidth > img.naturalHeight && img.naturalWidth >= 900);
+    if (img.complete && img.naturalWidth) fit(); else img.onload = fit;
+    img.onerror = () => { const f = img.parentElement; const s = L.sections.flatMap((x) => x.caps.map((c) => [c, area(x.area).color])).find(([c]) => c.shot === f.dataset.shot); f.innerHTML = mock(s ? s[0] : { ask: '', shot: f.dataset.shot }); f.style.cursor = 'default'; f.dataset.shot = ''; };
+  });
+}
+
+function openShot(src, cap) {
+  if (!src) return;
+  lb.querySelector('img').src = src;
+  lb.querySelector('div').textContent = cap || '';
+  lb.classList.add('on');
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-shot]');
+  if (t && t.dataset.shot) { e.preventDefault(); openShot(t.dataset.shot, t.dataset.cap); return; }
+  if (e.target.closest('#lb')) lb.classList.remove('on');
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('on'); });
+render();
+</script>
+</body>
+</html>

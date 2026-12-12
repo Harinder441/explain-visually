@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transform · git merge vs git rebase</title>
+<meta name="lesson:form" content="Transform">
+<meta name="lesson:job" content="Compare">
+<meta name="lesson:use-for" content="watch one structure change shape under two different operations (same result, different shape)">
+<meta name="lesson:concept" content="git merge vs git rebase: the same commits, a fork or a straight line">
+<meta name="lesson:edit" content="LESSON.nodes (id, label, colour kind, home x/y in grid units), LESSON.steps (nodes: id to {x,y,ghost,from,label} overrides, edges [a,b], labels [{text, at, kind head or branch}], term lines ($ = command, > = highlight), glow, cap, sub; or panels: [{title, sub, nodes, edges, labels, glow}] for a side-by-side step), LESSON.legend, deeper, recall, src">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1115;--bg2:#0b0d11;--s1:#151922;--s2:#1b2030;--s3:#222839;--bd:#2a3142;--bd2:#353d52;
+  --tx:#e8eaf0;--tx2:#b4bccd;--mu:#7f889c;
+  --blue:#7aa2f7;--purple:#bb9af7;--green:#9ece6a;--amber:#e0af68;--red:#f7768e;--cyan:#7dcfff;--pink:#ff9ecd;
+  --blue-bg:#18233d;--purple-bg:#241c3a;--green-bg:#1a2a1c;--amber-bg:#2c2416;--red-bg:#2e1a20;--cyan-bg:#132a33;
+  --r:14px;--r2:10px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+code{font-family:var(--mono);font-size:.88em;background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:1px 5px}
+button{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--blue)}
+button.primary{background:var(--blue);color:#0b0d11;border-color:var(--blue);font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+
+.page{max-width:1180px;margin:0 auto;padding:28px 28px 120px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
+h1.title{font-size:30px;line-height:1.2;margin:6px 0 14px;letter-spacing:-.01em}
+.analogy{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,var(--amber-bg),transparent);border:1px solid #4a3c22;border-radius:var(--r);padding:12px 16px;margin:0 0 20px;color:var(--tx2)}
+.analogy .ico{font-size:26px}
+.analogy b{color:var(--amber)}
+.stage{position:relative;background:var(--bg2);border:1px solid var(--bd);border-radius:18px;padding:18px 22px 22px;overflow:hidden}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2);padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--bd)}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;border-radius:50%;border:2px solid currentColor;background:var(--fill)}
+.legend i.ghost{border:2px dashed var(--mu);background:none}
+.legend i.head{border:0;border-radius:3px;background:var(--amber)}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:99px;border:1px solid currentColor;background:var(--fill)}
+.caption{font-size:19px;line-height:1.45;font-weight:600;margin:18px 0 4px;min-height:2.9em}
+.caption em{font-style:normal;color:var(--blue)}
+.caption-sub{color:var(--tx2);margin:0 0 6px;scroll-margin-bottom:76px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.stepper{position:fixed;left:0;right:0;bottom:0;background:rgba(11,13,17,.92);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:10px 18px;display:flex;gap:12px;align-items:center;justify-content:center;z-index:20}
+.stepper .dots{display:flex;gap:6px}
+.stepper .dots span{width:9px;height:9px;border-radius:50%;background:var(--bd2);cursor:pointer;transition:all .2s}
+.stepper .dots span.on{background:var(--blue);width:22px;border-radius:5px}
+.stepper .dots span.done{background:#3d5594}
+.stepper .count{color:var(--mu);font-size:12.5px;min-width:70px;text-align:center}
+.recall{background:repeating-linear-gradient(0deg,transparent 0 27px,#1d2232 27px 28px),var(--s1);border:1px solid var(--bd2);border-left:4px solid var(--amber);border-radius:var(--r);padding:16px 20px;margin-top:22px}
+.recall h3{margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.recall .stmt{font-size:17px;font-weight:600;margin-bottom:8px}
+.recall ol{margin:8px 0 0;padding-left:20px;color:var(--tx2)}
+.recall details summary{cursor:pointer;color:var(--mu);font-size:13px}
+details.deeper{border:1px solid var(--bd);border-radius:var(--r2);background:var(--s1);margin:10px 0}
+details.deeper>summary{cursor:pointer;padding:9px 12px;color:var(--tx2);list-style:none;font-size:14px}
+details.deeper>summary::before{content:"＋ ";color:var(--blue)}
+details.deeper[open]>summary::before{content:"－ "}
+details.deeper>div{padding:2px 14px 12px;color:var(--tx2)}
+pre.json{background:#0a0c10;border:1px solid var(--bd);border-radius:var(--r2);padding:12px 14px;font:12.5px/1.55 var(--mono);overflow:auto;margin:6px 0;color:var(--tx2)}
+.src{color:var(--mu);font-size:12px;margin-top:18px}
+
+.c-blue{color:var(--blue);--fill:var(--blue-bg)}.c-purple{color:var(--purple);--fill:var(--purple-bg)}.c-green{color:var(--green);--fill:var(--green-bg)}
+.c-cyan{color:var(--cyan);--fill:var(--cyan-bg)}.c-pink{color:var(--pink);--fill:#2e1a2a}.c-amber{color:var(--amber);--fill:var(--amber-bg)}.c-red{color:var(--red);--fill:var(--red-bg)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:center}
+svg.g{display:block;width:100%;height:auto;overflow:visible}
+.wrap svg.g{max-height:380px}
+.edge{fill:none;stroke:currentColor;stroke-opacity:.55;stroke-width:3.5;stroke-linecap:round}
+.edge.ghost{stroke:var(--mu);stroke-dasharray:1 7}
+.node circle{fill:var(--fill);stroke:currentColor;stroke-width:2.6}
+.node text{font-family:var(--mono);font-weight:700;fill:var(--tx);text-anchor:middle;dominant-baseline:central}
+.node .halo{fill:none;opacity:0;transform-box:fill-box;transform-origin:center}
+.node.lit circle{filter:drop-shadow(0 0 7px currentColor)}
+.node.lit .halo{animation:halo 1.3s ease-out 2}
+@keyframes halo{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.6)}}
+.node.ghost circle{fill:var(--bg2);stroke:var(--mu);stroke-dasharray:4 4}
+.node.ghost text{fill:var(--mu)}
+.node.ghost.lit{color:var(--amber)}
+.node.ghost.lit circle{stroke:var(--amber)}
+.lab text{font-family:var(--mono);font-weight:700;text-anchor:middle;dominant-baseline:central}
+.lab.head path{fill:var(--amber)}
+.lab.head text{fill:#1a1408}
+.lab.branch rect{fill:var(--s2);stroke:var(--tx2);stroke-width:1.3}
+.lab.branch text{fill:var(--tx)}
+.tick{stroke:var(--bd2);stroke-width:2}
+.axis{font-family:var(--font);fill:var(--mu);letter-spacing:.06em}
+.term{background:#090b0e;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.term .bar{display:flex;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--bd);color:var(--mu);font-size:11.5px}
+.term .bar i{width:9px;height:9px;border-radius:50%;background:var(--bd2)}
+.term .bar span{margin-left:6px}
+.term .body{padding:10px 12px;min-height:200px;font:12.5px/1.65 var(--mono)}
+.term .l{white-space:pre-wrap;color:var(--mu);animation:type .35s ease both}
+.term .l.cmd{color:var(--tx)}
+.term .l.cmd::before{content:"$ ";color:var(--green)}
+.term .l.hl{color:var(--amber)}
+@keyframes type{from{opacity:0;transform:translateX(-4px)}}
+.duo{display:none;grid-template-columns:1fr 1fr;gap:16px}
+.stage.split .wrap{display:none}
+.stage.split .duo{display:grid}
+.panel{display:flex;flex-direction:column;background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:12px 14px 14px;animation:pop .4s cubic-bezier(.2,1.2,.4,1) both}
+.panel+.panel{animation-delay:.12s}
+.panel h4{margin:0 0 2px;font-size:15px;display:flex;gap:8px;align-items:center}
+.panel .ps{color:var(--mu);font-size:13px;margin-bottom:10px}
+.panel svg{margin:auto 0}
+@media (max-width:760px){
+  .page{padding:16px 14px 110px}
+  h1.title{font-size:23px;margin-bottom:10px}
+  .analogy{font-size:14px;line-height:1.45;padding:9px 12px;gap:10px;margin-bottom:14px}
+  .analogy .ico{font-size:20px}
+  .caption{font-size:17px;margin-top:14px}
+  .stage{padding:12px;border-radius:14px}
+  .legend{font-size:12px;gap:4px 12px}
+  .wrap{grid-template-columns:1fr;gap:12px}
+  .term .body{min-height:0}
+  .duo{grid-template-columns:1fr;gap:12px}
+  .panel{padding:10px 10px 12px}
+  .stepper{gap:8px;padding:10px}
+  .stepper button{white-space:nowrap;padding:8px 11px}
+  .stepper .dots{gap:5px}
+  .stepper .count{min-width:44px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker" id="kicker"></div>
+  <h1 class="title" id="title"></h1>
+  <div class="analogy"><span class="ico" id="ico"></span><div id="analogy"></div></div>
+  <div class="stage" id="stage">
+    <div class="legend" id="legend"></div>
+    <div class="wrap">
+      <svg class="g" id="scene"></svg>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span>terminal</span></div><div class="body" id="term"></div></div>
+    </div>
+    <div class="duo" id="duo"></div>
+  </div>
+  <div class="caption" id="cap"></div>
+  <p class="caption-sub" id="sub"></p>
+  <details class="deeper"><summary id="deepSum"></summary><div id="deep"></div></details>
+  <div class="recall"><h3>Recall</h3><div class="stmt" id="stmt"></div>
+    <details><summary>Test yourself first, then open the hints</summary><ol id="hints"></ol></details></div>
+  <div class="src" id="src"></div>
+</div>
+<div class="stepper"><button id="prev">← Back</button><div class="dots" id="dots"></div><span class="count" id="count"></span><button class="primary" id="next">Next →</button></div>
+<script>
+const LESSON = {
+  form: 'Transform',
+  title: 'git merge vs git rebase',
+  analogy: { ico: '🧵', html: '<b>Merge</b> ties two threads together with a knot. <b>Rebase</b> unpicks your stitches and sews them again at the end of the other thread.' },
+  axis: 'older → newer',
+  legend: [['blue', 'main commit'], ['purple', 'feature commit'], ['green', 'merge commit'], ['cyan', 'rebased copy (new hash)'], ['pink', 'teammate’s commit'], ['ghost', 'ghost: unreachable'], ['head', 'HEAD = where you are']],
+  nodes: [
+    { id: 'A', label: '3a1f', kind: 'blue', x: 0, y: 1 },
+    { id: 'B', label: '7b2c', kind: 'blue', x: 1, y: 1 },
+    { id: 'C', label: '9c0e', kind: 'blue', x: 2, y: 1 },
+    { id: 'D', label: '4d1a', kind: 'blue', x: 3, y: 1 },
+    { id: 'E', label: 'e5b8', kind: 'purple', x: 2, y: 0 },
+    { id: 'F', label: 'f2d6', kind: 'purple', x: 3, y: 0 },
+    { id: 'M', label: '8e4f', kind: 'green', x: 4, y: 1 },
+    { id: 'E2', label: '1c7a', kind: 'cyan', x: 4, y: 1 },
+    { id: 'F2', label: '6b3d', kind: 'cyan', x: 5, y: 1 },
+    { id: 'T', label: '0aa2', kind: 'pink', x: 4, y: 0 },
+  ],
+  steps: [
+    { nodes: { A: {}, B: {}, C: {}, D: {}, E: {}, F: {} },
+      edges: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['B', 'E'], ['E', 'F']],
+      labels: [{ text: 'main', at: 'D', kind: 'branch' }, { text: 'HEAD', at: 'F', kind: 'head' }, { text: 'feature', at: 'F', kind: 'branch' }],
+      glow: ['C', 'D', 'E', 'F'],
+      term: ['$ git log --oneline --graph --all', '* f2d6 (HEAD -> feature)', '* e5b8', '| * 4d1a (main)', '| * 9c0e', '|/', '* 7b2c', '* 3a1f'],
+      cap: '<code>main</code> and <code>feature</code> split at <code>7b2c</code>. Both kept moving.',
+      sub: 'Goal either way: get feature’s two commits into main.' },
+    { nodes: { A: {}, B: {}, C: {}, D: {}, E: {}, F: {}, M: {} },
+      edges: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['B', 'E'], ['E', 'F'], ['D', 'M'], ['F', 'M']],
+      labels: [{ text: 'HEAD', at: 'M', kind: 'head' }, { text: 'main', at: 'M', kind: 'branch' }, { text: 'feature', at: 'F', kind: 'branch' }],
+      glow: ['M'],
+      term: ['$ git switch main', '$ git merge feature', 'Merge made by the \'ort\' strategy.', '$ git cat-file -p 8e4f', 'tree 5e1c…', '> parent 4d1a…', '> parent f2d6…'],
+      cap: '<em>Merge</em> adds one new commit, <code>8e4f</code>, with <em>two parents</em>.',
+      sub: 'Nothing is rewritten. Every old hash survives, so the fork stays in history.' },
+    { nodes: { A: {}, B: {}, C: {}, D: {}, E: {}, F: {} },
+      edges: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['B', 'E'], ['E', 'F']],
+      labels: [{ text: 'HEAD', at: 'D', kind: 'head' }, { text: 'main', at: 'D', kind: 'branch' }, { text: 'feature', at: 'F', kind: 'branch' }],
+      glow: ['D'],
+      term: ['$ git reset --hard 4d1a', 'HEAD is now at 4d1a'],
+      cap: 'Rewind: move <code>main</code> back to <code>4d1a</code> and try the other way.',
+      sub: 'Same starting picture as step 1.' },
+    { nodes: { A: {}, B: {}, C: {}, D: {}, E: {}, F: {}, E2: { x: 4, y: 0.5, from: 'E', label: 'e5b8′' }, F2: { x: 5, y: 0.5, from: 'F', label: 'f2d6′' } },
+      edges: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['B', 'E'], ['E', 'F']],
+      labels: [{ text: 'main', at: 'D', kind: 'branch' }, { text: 'HEAD', at: 'F', kind: 'head' }, { text: 'feature', at: 'F', kind: 'branch' }],
+      glow: ['E2', 'F2'],
+      term: ['$ git switch feature', '$ git rebase main', '> Rebasing (1/2)', '> Rebasing (2/2)'],
+      cap: '<em>Rebase</em> lifts feature’s commits off as patches…',
+      sub: '…to replay them one by one on top of main’s tip, <code>4d1a</code>.' },
+    { nodes: { A: {}, B: {}, C: {}, D: {}, E: { ghost: 1 }, F: { ghost: 1 }, E2: {}, F2: {} },
+      edges: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['B', 'E'], ['E', 'F'], ['D', 'E2'], ['E2', 'F2']],
+      labels: [{ text: 'main', at: 'D', kind: 'branch' }, { text: 'HEAD', at: 'F2', kind: 'head' }, { text: 'feature', at: 'F2', kind: 'branch' }],
+      glow: ['E2', 'F2'],
+      term: ['> Successfully rebased and updated refs/heads/feature.'],
+      cap: 'They land as <em>new commits</em> with <em>new hashes</em>: <code>1c7a</code>, <code>6b3d</code>.',
+      sub: 'New parent → new hash. The old <code>e5b8</code> and <code>f2d6</code> become unreachable ghosts.' },
+    { nodes: { A: {}, B: {}, C: {}, D: {}, E: { ghost: 1 }, F: { ghost: 1 }, E2: {}, F2: {} },
+      edges: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['B', 'E'], ['E', 'F'], ['D', 'E2'], ['E2', 'F2']],
+      labels: [{ text: 'main', at: 'D', kind: 'branch' }, { text: 'HEAD', at: 'F2', kind: 'head' }, { text: 'feature', at: 'F2', kind: 'branch' }],
+      glow: ['E', 'F'],
+      term: ['$ git reflog', '6b3d HEAD@{0}: rebase (finish)', '6b3d HEAD@{1}: rebase (pick)', '1c7a HEAD@{2}: rebase (pick)', '4d1a HEAD@{3}: rebase (start)', '> f2d6 HEAD@{4}: checkout   ← old tip'],
+      cap: 'The ghosts aren’t deleted: <code>git reflog</code> still points at them.',
+      sub: 'So a bad rebase is undoable for ≈30 days: <code>git reset --hard ORIG_HEAD</code> or a reflog entry.' },
+    { nodes: { A: {}, B: {}, C: {}, D: {}, E: { ghost: 1 }, F: { ghost: 1 }, E2: {}, F2: {} },
+      edges: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['B', 'E'], ['E', 'F'], ['D', 'E2'], ['E2', 'F2']],
+      labels: [{ text: 'HEAD', at: 'F2', kind: 'head' }, { text: 'main', at: 'F2', kind: 'branch' }, { text: 'feature', at: 'F2', kind: 'branch' }],
+      glow: ['F2'],
+      term: ['$ git switch main', '$ git merge feature', 'Updating 4d1a..6b3d', '> Fast-forward'],
+      cap: 'Now <code>main</code> just <em>slides forward</em>: a fast-forward, no merge commit.',
+      sub: 'One straight line. Same code as the merge, different shape.' },
+    { panels: [
+        { title: '<span class="pill c-green">merge</span> keeps the fork', sub: '8e4f has two parents · every hash kept · branchy log',
+          nodes: { A: {}, B: {}, C: {}, D: {}, E: {}, F: {}, M: {} },
+          edges: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['B', 'E'], ['E', 'F'], ['D', 'M'], ['F', 'M']],
+          labels: [{ text: 'main', at: 'M', kind: 'branch' }, { text: 'feature', at: 'F', kind: 'branch' }],
+          glow: ['M'] },
+        { title: '<span class="pill c-cyan">rebase</span> draws a line', sub: 'feature replayed as 1c7a, 6b3d · new hashes · straight log',
+          nodes: { A: {}, B: {}, C: {}, D: {}, E: { ghost: 1 }, F: { ghost: 1 }, E2: {}, F2: {} },
+          edges: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['B', 'E'], ['E', 'F'], ['D', 'E2'], ['E2', 'F2']],
+          labels: [{ text: 'main', at: 'F2', kind: 'branch' }, { text: 'feature', at: 'F2', kind: 'branch' }],
+          glow: ['E2', 'F2'] },
+      ],
+      cap: 'Same code, two shapes. <em>Merge</em> keeps the fork; <em>rebase</em> redraws it as a line.',
+      sub: 'Merge for shared branches; rebase to tidy your own unpushed work.' },
+    { panels: [
+        { title: 'origin, after your <code>push --force</code>', sub: 'feature is now 1c7a → 6b3d; e5b8, f2d6 are gone',
+          nodes: { A: {}, B: {}, C: {}, D: {}, E2: {}, F2: {} },
+          edges: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'E2'], ['E2', 'F2']],
+          labels: [{ text: 'main', at: 'D', kind: 'branch' }, { text: 'feature', at: 'F2', kind: 'branch' }],
+          glow: ['E2', 'F2'] },
+        { title: 'Teammate’s laptop', sub: 'pulled feature yesterday, then committed 0aa2 on top',
+          nodes: { A: {}, B: {}, C: {}, D: {}, E: {}, F: {}, T: {} },
+          edges: [['A', 'B'], ['B', 'C'], ['C', 'D'], ['B', 'E'], ['E', 'F'], ['F', 'T']],
+          labels: [{ text: 'main', at: 'D', kind: 'branch' }, { text: 'feature', at: 'T', kind: 'branch' }],
+          glow: ['E', 'F'] },
+      ],
+      cap: 'Golden rule: <em>don’t rebase commits others already pulled.</em>',
+      sub: 'Their <code>0aa2</code> sits on <code>e5b8</code> · <code>f2d6</code>, which origin no longer has. Their next pull brings the same changes in twice.' },
+  ],
+  deeper: { summary: 'Deeper: why the hash changes, safer force-push, undo',
+    html: '<p>A commit hash is the SHA-1 of the commit object: its tree, <b>parent hash(es)</b>, author, committer (with timestamps) and message. Rebase gives each commit a new parent, so the hash must change even when the diff is identical.</p>'
+      + '<pre class="json">git merge --no-ff feature     # always make a merge commit, even when a fast-forward is possible\ngit pull --rebase             # rebase only your unpushed commits onto what you fetched: safe\ngit push --force-with-lease   # if you must rewrite a pushed branch; refuses if someone pushed meanwhile\ngit reset --hard ORIG_HEAD    # undo a rebase right after it finishes\ngit reset --hard HEAD@{4}     # or jump back to any reflog entry</pre>'
+      + '<p>Reflog entries expire after 90 days, entries for unreachable commits after 30 (<code>gc.reflogExpire</code>, <code>gc.reflogExpireUnreachable</code>); <code>git gc</code> then prunes the orphaned commits. If the teammate merges and pushes, <code>e5b8</code> and <code>f2d6</code> come back to origin next to <code>1c7a</code> and <code>6b3d</code>. Real short hashes are 7+ characters; 4 are shown here to fit.</p>' },
+  recall: {
+    stmt: 'Merge adds one commit with two parents and keeps every hash. Rebase replays your commits on top of the other branch as new commits with new hashes, giving a straight line. Never rebase commits someone else already pulled.',
+    hints: [
+      'Merge: new commit, parent 1 = the branch you are on, parent 2 = the branch you merged in.',
+      'Rebase: lift each commit as a patch, replay it on the other branch’s tip.',
+      'New parent → new hash. The old commits become unreachable ghosts, kept in the reflog until it expires and gc runs.',
+      'After a rebase, merging into main is a fast-forward: the label just slides.',
+      'Pushed and pulled by others? Merge; a force-push leaves them on hashes origin no longer has.',
+    ] },
+  src: 'Source: Pro Git (git-scm.com/book) §3.2 Basic Merging, §3.6 Rebasing (“The Perils of Rebasing”); git-reflog and git-gc docs. Terminal output reproduced on git 2.54, hashes shortened.',
+};
+const STEPS = LESSON.steps;
+
+const NODE = Object.fromEntries(LESSON.nodes.map(n => [n.id, n]));
+const GEO = { desk: { gx: 104, gy: 130, r: 27, fs: 13.5, lf: 12, lh: 24 }, panel: { gx: 80, gy: 100, r: 23, fs: 13, lf: 12, lh: 22 }, phone: { gx: 56, gy: 100, r: 21, fs: 12, lf: 12, lh: 21 } };
+const $ = id => document.getElementById(id);
+const scene = $('scene'), stage = $('stage');
+let G = null, shown = null, raf = 0, i = 0;
+
+function place(L) {
+  const P = {};
+  for (const [id, s] of Object.entries(L.nodes)) {
+    const n = NODE[id];
+    P[id] = { kind: n.kind, label: s.label || n.label, ghost: !!s.ghost, from: s.from, x: (s.x ?? n.x) * G.gx, y: (s.y ?? n.y) * G.gy };
+  }
+  return P;
+}
+
+function rows(L, P) {
+  const ps = Object.values(P), xs = ps.map(p => p.x), ys = ps.map(p => p.y);
+  const lo = Math.min(...xs) - G.r, hi = Math.max(...xs) + G.r, mid = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const by = {}, out = [];
+  for (const l of L.labels || []) (by[l.at] = by[l.at] || []).push(l);
+  const gs = Object.entries(by).map(([at, ls]) => {
+    const n = P[at], ws = ls.map(l => l.text.length * G.lf * 0.6 + 14 + (l.kind === 'head' ? 8 : 0));
+    const tot = ws.reduce((a, b) => a + b) + 4 * (ls.length - 1);
+    return { at, ls, ws, tot, x: Math.max(lo, Math.min(hi - tot, n.x - tot / 2)), y: n.y + (n.y < mid ? -1 : 1) * (G.r + 12 + G.lh / 2) };
+  }).sort((a, b) => a.x - b.x);
+  for (let k = 1; k < gs.length; k++) for (let j = 0; j < k; j++) if (gs[j].y === gs[k].y) gs[k].x = Math.max(gs[k].x, gs[j].x + gs[j].tot + 6);
+  for (let k = gs.length - 1; k >= 0; k--) {
+    gs[k].x = Math.min(gs[k].x, hi - gs[k].tot);
+    for (let j = k + 1; j < gs.length; j++) if (gs[j].y === gs[k].y) gs[k].x = Math.min(gs[k].x, gs[j].x - gs[k].tot - 6);
+  }
+  for (const g of gs) {
+    let x = g.x;
+    g.ls.forEach((l, k) => { out.push({ text: l.text, kind: l.kind, at: g.at, x, y: g.y, w: g.ws[k], first: k === 0 }); x += g.ws[k] + 4; });
+  }
+  return out;
+}
+
+function box(P, labs) {
+  const xs = [], ys = [];
+  for (const p of Object.values(P)) xs.push(p.x - G.r, p.x + G.r), ys.push(p.y - G.r, p.y + G.r);
+  for (const l of labs) xs.push(l.x, l.x + l.w), ys.push(l.y - G.lh / 2, l.y + G.lh / 2);
+  return [Math.min(...xs) - 6, Math.min(...ys) - 6, Math.max(...xs) + 6, Math.max(...ys) + 6];
+}
+
+const curve = (a, b) => Math.abs(a.y - b.y) < 1 ? `M${a.x},${a.y}H${b.x}` : `M${a.x},${a.y}C${(a.x + b.x) / 2},${a.y} ${(a.x + b.x) / 2},${b.y} ${b.x},${b.y}`;
+
+function draw(svg, F, axis) {
+  let s = '';
+  for (const e of F.edges) {
+    const a = F.P[e.a], b = F.P[e.b], c = 'c-' + NODE[e.b].kind;
+    if (!a || !b) continue;
+    s += `<path class="edge ${c}${a.ghost || b.ghost ? ' ghost' : ''}" opacity="${e.o}" d="${curve(a, b)}"/>`;
+  }
+  for (const l of F.labels) {
+    const n = F.P[l.at];
+    if (!l.first || !n) continue;
+    const d = l.y > n.y ? 1 : -1;
+    s += `<line class="tick" opacity="${l.o}" x1="${n.x}" x2="${n.x}" y1="${n.y + d * G.r}" y2="${l.y - d * G.lh / 2}"/>`;
+  }
+  for (const [id, p] of Object.entries(F.P)) {
+    s += `<g class="node c-${p.kind}${p.ghost ? ' ghost' : ''}${F.glow.has(id) ? ' lit' : ''}" opacity="${F.op[id] ?? 1}" transform="translate(${p.x},${p.y})"><circle class="halo" r="${G.r}"/><circle r="${G.r}"/><text font-size="${G.fs}">${p.label}</text></g>`;
+  }
+  for (const l of F.labels) {
+    const h = G.lh / 2, w = l.w, shape = l.kind === 'head'
+      ? `<path d="M0,${-h}H${w - 9}L${w},0L${w - 9},${h}H0Z"/><text x="${(w - 9) / 2 + 1}" font-size="${G.lf}">${l.text}</text>`
+      : `<rect y="${-h}" width="${w}" height="${G.lh}" rx="6"/><text x="${w / 2}" font-size="${G.lf}">${l.text}</text>`;
+    s += `<g class="lab ${l.kind}" opacity="${l.o}" transform="translate(${l.x},${l.y})">${shape}</g>`;
+  }
+  if (axis) s += `<text class="axis" font-size="${G.lf * 0.95}" x="${axis[0]}" y="${axis[1]}">${LESSON.axis}</text>`;
+  svg.innerHTML = s;
+}
+
+function frameOf(L, P, labs) {
+  return { P, op: {}, glow: new Set(L.glow || []), edges: L.edges.map(([a, b]) => ({ a, b, o: 1 })), labels: labs.map(l => ({ ...l, o: 1 })) };
+}
+
+function panels(svgs, Ls) {
+  const keep = G;
+  if (G === GEO.desk) G = GEO.panel;
+  const all = Ls.map(L => { const P = place(L), labs = rows(L, P); return { L, P, labs, b: box(P, labs) }; });
+  const x0 = Math.min(...all.map(a => a.b[0])), x1 = Math.max(...all.map(a => a.b[2]));
+  all.forEach((a, k) => {
+    svgs[k].setAttribute('viewBox', `${x0} ${a.b[1]} ${x1 - x0} ${a.b[3] - a.b[1]}`);
+    draw(svgs[k], frameOf(a.L, a.P, a.labs));
+  });
+  G = keep;
+}
+
+let axisAt = null;
+function fitScene() {
+  const b = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const s of STEPS) if (s.nodes) {
+    const P = place(s), q = box(P, rows(s, P));
+    b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[2]); b[3] = Math.max(b[3], q[3]);
+  }
+  if (LESSON.axis) { b[3] += G.lf * 1.6; axisAt = [b[0] + 6, b[3] - 6]; }
+  scene.setAttribute('viewBox', `${b[0]} ${b[1]} ${b[2] - b[0]} ${b[3] - b[1]}`);
+}
+
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+const mix = (a, b, e) => a + (b - a) * e;
+
+function move(L, animate) {
+  cancelAnimationFrame(raf);
+  const P1 = place(L), labs1 = rows(L, P1), end = frameOf(L, P1, labs1);
+  const prev = shown;
+  shown = { L, P: P1, labs: labs1 };
+  if (!animate || !prev) return draw(scene, end, axisAt);
+  const P0 = prev.P, had = new Set(prev.L.edges.map(([a, b]) => a + '>' + b)), has = new Set(L.edges.map(([a, b]) => a + '>' + b));
+  const t0 = performance.now();
+  const tick = now => {
+    const e = ease(Math.min(1, (now - t0) / 850)), P = {}, op = {};
+    for (const [id, p] of Object.entries(P1)) {
+      const a = P0[id] || (p.from && P0[p.from]) || p;
+      P[id] = { ...p, x: mix(a.x, p.x, e), y: mix(a.y, p.y, e) };
+      op[id] = P0[id] ? 1 : e;
+    }
+    for (const [id, p] of Object.entries(P0)) if (!P1[id]) { P[id] = p; op[id] = 1 - e; }
+    const edges = end.edges.map(x => ({ ...x, o: had.has(x.a + '>' + x.b) ? 1 : e }))
+      .concat(prev.L.edges.filter(([a, b]) => !has.has(a + '>' + b)).map(([a, b]) => ({ a, b, o: 1 - e })));
+    const labels = labs1.map(l => {
+      const o = prev.labs.find(m => m.text === l.text);
+      return o ? { ...l, x: mix(o.x, l.x, e), y: mix(o.y, l.y, e), o: 1 } : { ...l, o: e };
+    }).concat(prev.labs.filter(m => !labs1.some(l => l.text === m.text)).map(m => ({ ...m, o: 1 - e })));
+    draw(scene, { P, op, glow: end.glow, edges, labels }, axisAt);
+    if (e < 1) raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+
+function setGeo() {
+  const g = stage.clientWidth < 640 ? GEO.phone : GEO.desk;
+  if (g === G) return false;
+  G = g; shown = null; fitScene();
+  return true;
+}
+
+function go(n, animate = true) {
+  i = Math.max(0, Math.min(STEPS.length - 1, n));
+  const s = STEPS[i];
+  stage.classList.toggle('split', !!s.panels);
+  if (s.panels) {
+    $('duo').innerHTML = s.panels.map(p => `<div class="panel"><h4>${p.title}</h4><div class="ps">${p.sub || ''}</div><svg class="g"></svg></div>`).join('');
+    panels($('duo').querySelectorAll('svg'), s.panels);
+  } else {
+    move(s, animate);
+    $('term').innerHTML = s.term.map((t, k) => {
+      const c = t.startsWith('$ ') ? 'cmd' : t.startsWith('> ') ? 'hl' : '', txt = c ? t.slice(2) : t;
+      return `<div class="l ${c}" style="animation-delay:${k * 90}ms">${txt.replace(/</g, '&lt;')}</div>`;
+    }).join('');
+  }
+  $('cap').innerHTML = s.cap; $('sub').innerHTML = s.sub || '';
+  $('dots').innerHTML = STEPS.map((_, k) => `<span class="${k === i ? 'on' : k < i ? 'done' : ''}" onclick="go(${k})"></span>`).join('');
+  $('count').textContent = `${i + 1} / ${STEPS.length}`;
+  $('prev').disabled = i === 0; $('next').disabled = i === STEPS.length - 1;
+  location.hash = i + 1;
+  if (animate) $('sub').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+$('kicker').textContent = LESSON.form;
+$('title').textContent = LESSON.title;
+document.title = LESSON.form + ' · ' + LESSON.title;
+$('ico').textContent = LESSON.analogy.ico;
+$('analogy').innerHTML = LESSON.analogy.html;
+$('legend').innerHTML = LESSON.legend.map(([k, t]) => `<span><i class="${k === 'ghost' || k === 'head' ? k : 'c-' + k}"></i>${t}</span>`).join('');
+$('deepSum').textContent = LESSON.deeper.summary;
+$('deep').innerHTML = LESSON.deeper.html;
+$('stmt').textContent = LESSON.recall.stmt;
+$('hints').innerHTML = LESSON.recall.hints.map(h => `<li>${h}</li>`).join('');
+$('src').textContent = LESSON.src;
+$('prev').onclick = () => go(i - 1);
+$('next').onclick = () => go(i + 1);
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+addEventListener('resize', () => { if (setGeo()) go(i, false); });
+setGeo();
+go((+location.hash.slice(1) || 1) - 1, false);
+</script>
+</body>
+</html>

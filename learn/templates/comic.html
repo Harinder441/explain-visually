@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comic · CORS: the browser is the bouncer</title>
+<meta name="lesson:form" content="Comic">
+<meta name="lesson:job" content="Follow it">
+<meta name="lesson:use-for" content="a protocol or a common belief told as a comic strip, with characters who talk">
+<meta name="lesson:concept" content="CORS: the browser is the bouncer, not your server">
+<meta name="lesson:edit" content="LESSON.panels, one per step: caption (yellow box), point (line under the strip), cast [{who: page|server|person|bouncer, label, x 40-320, mood: happy|sad|neutral|cross|stop, color?}], bubbles [{from: a who or label, text (\n = new line), kind?: say|code|header|error}], props? [{kind: envelope|stamp, x, text?, color?, blocked?}]. LESSON.chain = chips shown on the last step. Also title, analogy, legend, deeper, recall, source.">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1115;--bg2:#0b0d11;--s1:#151922;--s2:#1b2030;--s3:#222839;--bd:#2a3142;--bd2:#353d52;
+  --tx:#e8eaf0;--tx2:#b4bccd;--mu:#7f889c;
+  --blue:#7aa2f7;--purple:#bb9af7;--green:#9ece6a;--amber:#e0af68;--red:#f7768e;--cyan:#7dcfff;
+  --blue-bg:#18233d;--purple-bg:#241c3a;--green-bg:#1a2a1c;--amber-bg:#2c2416;--red-bg:#2e1a20;
+  --r:14px;--r2:10px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+code{font-family:var(--mono);font-size:.88em;background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:1px 5px}
+button{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--blue)}
+button.primary{background:var(--blue);color:#0b0d11;border-color:var(--blue);font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+.page{max-width:1180px;margin:0 auto;padding:28px 28px 120px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
+h1.title{font-size:30px;line-height:1.2;margin:6px 0 6px;letter-spacing:-.01em}
+h1.title em{font-style:normal;color:var(--amber)}
+.analogy{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,var(--amber-bg),transparent);border:1px solid #4a3c22;border-radius:var(--r);padding:12px 16px;margin:0 0 20px;color:var(--tx2)}
+.analogy .ico{font-size:26px}
+.analogy b{color:var(--amber)}
+.stage{position:relative;background:var(--bg2);border:1px solid var(--bd);border-radius:18px;padding:18px;overflow:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2);margin:0 0 14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.caption{font-size:19px;line-height:1.45;font-weight:600;margin:18px 0 4px;min-height:2.9em;scroll-margin-bottom:90px}
+.caption em{font-style:normal;color:var(--blue);font-family:var(--mono);font-size:.85em}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(158,206,106,.6)}100%{box-shadow:0 0 0 12px rgba(158,206,106,0)}}
+.glow{animation:glow 1.1s ease-out 2}
+.stepper{position:fixed;left:0;right:0;bottom:0;background:rgba(11,13,17,.92);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:10px 18px;display:flex;gap:12px;align-items:center;justify-content:center;z-index:20}
+.stepper .dots{display:flex;gap:6px}
+.stepper .dots span{width:9px;height:9px;border-radius:50%;background:var(--bd2);cursor:pointer;transition:all .2s}
+.stepper .dots span.on{background:var(--blue);width:22px;border-radius:5px}
+.stepper .dots span.done{background:#3d5594}
+.stepper .count{color:var(--mu);font-size:12.5px;min-width:70px;text-align:center}
+.recall{background:repeating-linear-gradient(0deg,transparent 0 27px,#1d2232 27px 28px),var(--s1);border:1px solid var(--bd2);border-left:4px solid var(--amber);border-radius:var(--r);padding:16px 20px;margin-top:22px}
+.recall h3{margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.recall .stmt{font-size:17px;font-weight:600;margin-bottom:8px}
+.recall ol{margin:0;padding-left:20px;color:var(--tx2)}
+.recall details summary{cursor:pointer;color:var(--mu);font-size:13px}
+.recall .ans{margin:8px 0;color:var(--tx);font-weight:600}
+details.deeper{border:1px solid var(--bd);border-radius:var(--r2);background:var(--s1);margin:10px 0}
+details.deeper>summary{cursor:pointer;padding:9px 12px;color:var(--tx2);list-style:none;font-size:14px}
+details.deeper>summary::before{content:"＋ ";color:var(--blue)}
+details.deeper[open]>summary::before{content:"－ "}
+details.deeper>div{padding:2px 14px 12px;color:var(--tx2)}
+details.deeper p{margin:.3em 0 .7em}
+.src{margin-top:18px;font-size:12px;color:var(--mu)}
+
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.panel{position:relative;display:flex;flex-direction:column;border-radius:6px;background:#12151c radial-gradient(#1b2030 1px,transparent 1.2px) 0 0/9px 9px;border:2.5px solid #2b3240;box-shadow:5px 5px 0 #07080b;transition:border-color .3s,opacity .3s}
+.panel.now{border-color:var(--blue)}
+.panel.future{opacity:.3;border-style:dashed;box-shadow:none;background:none}
+.panel.future>*{visibility:hidden}
+.panel.future::after{content:attr(data-n);position:absolute;top:10px;left:12px;font:700 14px var(--mono);color:var(--mu)}
+.panel.later{display:none}
+.narr{margin:10px 10px 0;padding:7px 10px;background:#f2d58a;color:#1b1608;font:600 14px/1.38 var(--font);border-radius:3px;box-shadow:2px 2px 0 #07080b;min-height:3.15em}
+.narr .pn{font:700 11.5px var(--mono);margin-right:6px;opacity:.55}
+.panel svg{display:block;width:100%;height:auto;margin-top:auto}
+.chain{display:none;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px;font-size:13px}
+.chain.show{display:flex}
+.chain .c{padding:4px 11px;border-radius:99px;border:1px solid;font-weight:600}
+.chain i{font-style:normal;color:var(--mu)}
+@media (max-width:1000px){
+  .strip{grid-template-columns:minmax(0,560px);justify-content:center}
+  .panel.future{display:none}
+}
+@media (max-width:760px){
+  .page{padding:16px 14px 110px}
+  h1.title{font-size:23px}
+  .caption{font-size:17px}
+  .stage{padding:12px;border-radius:14px}
+  .narr{font-size:15px}
+  .chain{flex-direction:column;gap:2px}
+  .chain i{transform:rotate(90deg)}
+  .stepper .count{display:none}
+}
+</style></head>
+<body>
+<div class="page">
+  <div class="kicker" id="kicker"></div>
+  <h1 class="title" id="title"></h1>
+  <div class="analogy" id="analogy"></div>
+  <div class="stage"><div class="legend" id="legend"></div><div class="strip" id="strip"></div><div class="chain" id="chain"></div></div>
+  <div class="caption" id="cap"></div>
+  <details class="deeper"><summary id="deepT"></summary><div id="deep"></div></details>
+  <div class="recall" id="recall"></div>
+  <div class="src" id="src"></div>
+</div>
+<div class="stepper"><button id="prev">← Back</button><div class="dots" id="dots"></div><span class="count" id="count"></span><button class="primary" id="next">Next →</button></div>
+<script>
+const LESSON = {
+  form: 'Comic',
+  title: 'CORS: the <em>browser</em> is the bouncer, not your server',
+  analogy: { icon: '🚪', text: '<b>A bouncer, not a lock:</b> the kitchen cooks every order; the bouncer at the door decides which guest may carry the plate out.' },
+  legend: [['blue', 'request'], ['green', 'answer with data'], ['red', 'held back / blocked'], ['amber', 'the CORS header']],
+  panels: [
+    { caption: 'The page wants data from <b>another origin</b>. The browser carries the request.',
+      point: 'Origin = scheme + host + port. The page and the API differ, so CORS applies.',
+      cast: [{ who: 'page', label: 'weather page', x: 55, mood: 'happy' }, { who: 'bouncer', label: 'BROWSER', x: 180, mood: 'neutral' }, { who: 'server', label: 'api.example.net', x: 305, mood: 'happy' }],
+      bubbles: [{ from: 'page', text: 'fetch("https://api.example.net/forecast")', kind: 'code' }, { from: 'server', text: '200 OK · 3-day forecast' }],
+      props: [{ kind: 'envelope', x: 247, color: 'blue', text: 'GET' }] },
+    { caption: 'The answer has <b>no Allow-Origin</b> for this page. The browser keeps it.',
+      point: 'The page gets only <em>TypeError: Failed to fetch</em>. The 200 and the body stay hidden.',
+      cast: [{ who: 'page', label: 'weather page', x: 55, mood: 'sad' }, { who: 'bouncer', label: 'BROWSER', x: 180, mood: 'stop' }, { who: 'server', label: 'api.example.net', x: 305, mood: 'neutral' }],
+      bubbles: [{ from: 'page', text: '✕ blocked by CORS policy\nTypeError: Failed to fetch', kind: 'error' }, { from: 'bouncer', text: 'No Allow-Origin for\nthis page. Not yours.' }],
+      props: [{ kind: 'envelope', x: 247, color: 'green', blocked: true }] },
+    { caption: 'Yet the server <b>already ran</b> the request. CORS never stopped it.',
+      point: 'A simple request (GET, HEAD, form-style POST) is sent straight away. CORS does not protect your server.',
+      cast: [{ who: 'bouncer', label: 'BROWSER', x: 80, mood: 'cross' }, { who: 'server', label: 'api.example.net', x: 270, mood: 'happy' }],
+      bubbles: [{ from: 'bouncer', text: 'I only hid the answer\nfrom the page.' }, { from: 'server', text: 'GET /forecast → 200 · ≈38 ms', kind: 'code' }],
+      props: [{ kind: 'stamp', x: 270, text: 'RAN ANYWAY' }] },
+    { caption: 'A <b>JSON POST</b> is not simple, so the browser asks first: the <b>preflight</b>.',
+      point: 'The real POST goes only if the reply allows this origin and header. Otherwise it is never sent.',
+      cast: [{ who: 'page', label: 'weather page', x: 50, mood: 'neutral' }, { who: 'bouncer', label: 'BROWSER', x: 172, mood: 'neutral' }, { who: 'server', label: 'api.example.net', x: 300, mood: 'happy' }],
+      bubbles: [{ from: 'bouncer', text: 'OPTIONS /save\nAccess-Control-Request-Method: POST\nAccess-Control-Request-Headers: content-type', kind: 'code' }, { from: 'server', text: 'That origin and header\nare allowed. Go ahead.' }],
+      props: [{ kind: 'envelope', x: 239, color: 'blue', text: 'OPTIONS' }] },
+    { caption: '<b>curl has no bouncer.</b> CORS exists only inside browsers.',
+      point: 'curl, Postman and other servers skip CORS. Guard the API with auth (tokens, HMAC), not CORS.',
+      cast: [{ who: 'bouncer', label: 'BROWSER', x: 55, mood: 'cross' }, { who: 'person', label: 'curl', x: 172, mood: 'happy', color: 'purple' }, { who: 'server', label: 'api.example.net', x: 300, mood: 'happy' }],
+      bubbles: [{ from: 'bouncer', text: 'Not my job.' }, { from: 'person', text: 'curl -X POST …/save', kind: 'code' }, { from: 'server', text: '200. No questions.' }],
+      props: [{ kind: 'envelope', x: 234, color: 'blue', text: 'POST' }] },
+    { caption: 'Fix: the server <b>opts in</b>, or the page calls a <b>proxy</b> on its own domain.',
+      point: 'With cookies, name the exact origin (no <em>*</em>) and add <em>Access-Control-Allow-Credentials: true</em>.',
+      cast: [{ who: 'page', label: 'weather page', x: 55, mood: 'happy' }, { who: 'bouncer', label: 'BROWSER', x: 180, mood: 'happy' }, { who: 'server', label: 'api.example.net', x: 305, mood: 'happy' }],
+      bubbles: [{ from: 'server', text: 'Access-Control-Allow-Origin:\nhttps://www.example.com', kind: 'header' }, { from: 'page', text: 'or fetch("/api/forecast")', kind: 'code' }],
+      props: [{ kind: 'envelope', x: 118, color: 'green' }] }
+  ],
+  chain: [['blue', 'page: fetch()'], ['amber', 'preflight, if not simple'], ['green', 'server runs it'], ['amber', 'browser checks Allow-Origin'], ['red', 'page reads it, or CORS error']],
+  deeper: { title: 'The exact rules', html: `
+    <p><b>Origin</b> = scheme + host + port. <code>https://www.example.com</code> and <code>https://api.example.net</code> are different origins.</p>
+    <p><b>Simple request</b> (no preflight): GET, HEAD or POST; only safelisted headers (<code>Accept</code>, <code>Accept-Language</code>, <code>Content-Language</code>, <code>Content-Type</code>, single-range <code>Range</code>); Content-Type only <code>text/plain</code>, <code>application/x-www-form-urlencoded</code> or <code>multipart/form-data</code>. Sent at once; the server runs it; the browser hides the answer if <code>Access-Control-Allow-Origin</code> doesn't match.</p>
+    <p><b>Preflight</b>: anything else (JSON body, <code>Authorization</code>, PUT/PATCH/DELETE) first sends <code>OPTIONS</code> with <code>Origin</code>, <code>Access-Control-Request-Method</code> and <code>Access-Control-Request-Headers</code>. The reply must allow the origin and the method/headers (<code>Access-Control-Allow-Methods</code> / <code>-Headers</code>), or the real request is never sent. <code>Access-Control-Max-Age</code> lets the browser cache that yes.</p>
+    <p><b>Cookies</b>: with <code>credentials: 'include'</code> the server must name the exact origin (not <code>*</code>) and send <code>Access-Control-Allow-Credentials: true</code>.</p>
+    <p><b>What JS sees</b>: <code>fetch</code> rejects with a TypeError, no status, no reason. Only the devtools console says why.</p>
+    <p><b>Same-origin proxy</b>: the page calls <code>/api/…</code> on its own domain, and that server forwards the call to the API. Same origin, so no CORS. The proxy's own auth is the real guard.</p>` },
+  recall: {
+    q: 'What does CORS protect, and who enforces it?',
+    statement: 'The browser enforces CORS: it stops a page from reading a cross-origin answer unless the server allows that origin. It does not stop the request reaching the server.',
+    hints: ['Origin = scheme + host + port.', 'Simple GET: sent, run, then the answer is hidden without Allow-Origin.', 'JSON or Authorization → OPTIONS preflight first; no allow, no request.', 'curl and servers ignore CORS; protect the API with auth.', 'A proxy on your own domain = same origin, no CORS.']
+  },
+  source: 'Source: WHATWG Fetch standard (CORS protocol), MDN "Cross-Origin Resource Sharing". Host names and the ≈38 ms are examples.'
+};
+const STEPS = LESSON.panels;
+
+const W = 360, H = 270, GROUND = 246, COLS = 3, INK = '#0b0d10', SKIN = '#d9a77c';
+const HUE = { blue: '#7aa2f7', green: '#9ece6a', red: '#f7768e', amber: '#e0af68', purple: '#bb9af7', grey: '#7f889c' };
+const TINT = { blue: '#c9dbff', green: '#cdeec0', red: '#ffc9d2', amber: '#f5dcae', purple: '#ddd0ff', grey: '#39414f' };
+const KIND = {
+  say: { fill: '#eceef3', ink: '#14171e', size: 14, lh: 17 },
+  code: { fill: '#eceef3', ink: '#14171e', size: 12.5, lh: 16, mono: 1 },
+  header: { fill: '#f5dcae', ink: '#2a1d08', size: 12.5, lh: 16, mono: 1 },
+  error: { fill: '#2e1a20', ink: '#ffb3c0', size: 12.5, lh: 16, mono: 1, stroke: HUE.red },
+  stamp: { fill: 'none', ink: HUE.red, size: 15, lh: 18, stroke: HUE.red, bold: 1 }
+};
+const TOP = { page: 150, server: 132, person: 117, bouncer: 117 };
+const SW = `stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+const MONO = 'font-family="ui-monospace,SF Mono,Menlo,monospace"';
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const $ = s => document.querySelector(s);
+
+function face(x, y, mood, shades) {
+  const eyes = shades ? `<rect x="${x - 15}" y="${y - 5}" width="30" height="9" rx="3" fill="${INK}"/>` : `<circle cx="${x - 8}" cy="${y}" r="3.2" fill="${INK}"/><circle cx="${x + 8}" cy="${y}" r="3.2" fill="${INK}"/>`;
+  const mouth = { happy: `M${x - 9} ${y + 8} q9 9 18 0`, sad: `M${x - 8} ${y + 15} q8 -7 16 0` }[mood] || `M${x - 6} ${y + 12} h12`;
+  const brows = { cross: `M${x - 14} ${y - 11} l9 4 M${x + 14} ${y - 11} l-9 4`, sad: `M${x - 14} ${y - 7} l9 -4 M${x + 14} ${y - 7} l-9 -4` }[mood];
+  return eyes + (brows ? `<path d="${brows}" fill="none" ${SW}/>` : '') + `<path d="${mouth}" fill="none" ${SW}/>`;
+}
+const under = (x, label) => `<text x="${Math.min(Math.max(x, label.length * 3.7 + 4), W - label.length * 3.7 - 4)}"y="${H - 6}" text-anchor="middle" font-size="12" fill="#8a93a7" ${MONO}>${esc(label)}</text>`;
+const PAINT = {
+  page: ({ x, label, mood, color = 'blue' }) => { const y = TOP.page;
+    return `<path d="M${x - 14} ${y + 62} V${GROUND} M${x + 14} ${y + 62} V${GROUND}" ${SW}/><rect x="${x - 38}" y="${y}" width="76" height="62" rx="8" fill="${TINT[color]}" ${SW}/><path d="M${x - 38} ${y + 14} h76" ${SW}/><circle cx="${x - 29}" cy="${y + 7}" r="2" fill="${INK}"/><circle cx="${x - 22}" cy="${y + 7}" r="2" fill="${INK}"/>` + face(x, y + 32, mood) + under(x, label); },
+  server: ({ x, label, mood, color = 'green' }) => { const y = TOP.server;
+    return `<rect x="${x - 34}" y="${y}" width="68" height="${GROUND - y}" rx="8" fill="${TINT[color]}" ${SW}/>` + face(x, y + 24, mood) +
+      [0, 1, 2].map(k => `<rect x="${x - 22}" y="${y + 56 + k * 16}" width="44" height="9" rx="2" fill="${HUE[color]}" ${SW}/>`).join('') + under(x, label); },
+  person: (c, big) => { const { x, label, mood } = c, color = c.color || (big ? 'grey' : 'purple'), w = big ? 80 : 60, hy = TOP.person + 19, sh = hy + 20, L = x - w / 2, R = x + w / 2;
+    const down = `M${R} ${sh + 10} L${R + 3} ${sh + 50}`;
+    const arms = { cross: `M${L + 4} ${sh + 30} L${R - 10} ${sh + 46} M${R - 4} ${sh + 30} L${L + 10} ${sh + 46}`, stop: `M${L} ${sh + 10} L${L - 30} ${sh + 6} ${down}`, happy: `M${L} ${sh + 10} L${L - 14} ${sh - 20} ${down}` }[mood] || `M${L} ${sh + 10} L${L - 3} ${sh + 50} ${down}`;
+    const hair = big ? '' : `<path d="M${x - 19} ${hy - 2} q1 -19 19 -19 q18 0 19 19 q-9 -8 -19 -7 q-10 -1 -19 7z" fill="#3b2f2a" ${SW}/>`;
+    return `<path d="M${x - 13} ${GROUND - 18} V${GROUND} M${x + 13} ${GROUND - 18} V${GROUND}" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><rect x="${L}" y="${sh}" width="${w}" height="${GROUND - 14 - sh}" rx="16" fill="${TINT[color]}" ${SW}/>` +
+      `<circle cx="${x}" cy="${hy}" r="19" fill="${SKIN}" ${SW}/>${hair}${face(x, hy - 2, mood, big)}` +
+      `<text x="${x}" y="${sh + 21}" text-anchor="middle" font-size="12" font-weight="800" letter-spacing=".5" fill="${color === 'grey' ? '#e8eaf0' : INK}">${esc(label)}</text>` +
+      `<path d="${arms}" stroke="${INK}" stroke-width="13" stroke-linecap="round" fill="none"/><path d="${arms}" stroke="${SKIN}" stroke-width="8" stroke-linecap="round" fill="none"/>`; },
+  bouncer: c => PAINT.person(c, true)
+};
+function envelope({ x, color = 'blue', text, blocked }) {
+  const y = 190;
+  return `<rect x="${x - 18}" y="${y - 12}" width="36" height="25" rx="3" fill="${HUE[color]}" ${SW}/><path d="M${x - 18} ${y - 12} L${x} ${y + 2} L${x + 18} ${y - 12}" fill="none" ${SW}/>` +
+    (blocked ? `<path d="M${x - 15} ${y - 14} l30 30 M${x + 15} ${y - 14} l-30 30" stroke="${HUE.red}" stroke-width="4.5" stroke-linecap="round"/>` : '') +
+    (text ? `<text x="${x}" y="${y + 32}" text-anchor="middle" font-size="12" font-weight="700" fill="${HUE[color]}" paint-order="stroke" stroke="${INK}" stroke-width="4" ${MONO}>${esc(text)}</text>` : '');
+}
+function bubble(text, kind, sx, top) {
+  const k = KIND[kind || 'say'];
+  const lines = text.split('\n').map((l, n) => `<text x="11" y="${k.lh * (n + 1)}" font-size="${k.size}" font-weight="${k.bold ? 850 : 600}" ${k.bold ? 'letter-spacing="1.5"' : ''} fill="${k.ink}" ${k.mono ? MONO : ''}>${esc(l)}</text>`).join('');
+  const st = `stroke="${k.stroke || INK}" stroke-width="${k.bold ? 3 : 2.5}" stroke-linejoin="round"`;
+  return `<g class="bub" data-sx="${sx}" data-top="${top || ''}" data-lh="${k.lh}" data-stamp="${k.bold ? 1 : ''}"><path class="t1" fill="${k.fill}" ${st}/><rect rx="${k.bold ? 4 : 10}" fill="${k.fill}" ${st}/><path class="t2" fill="${k.fill}"/>${lines}</g>`;
+}
+function scene(p) {
+  const who = name => p.cast.find(c => c.who === name || c.label === name);
+  return `<path d="M0 ${GROUND + 1} H${W}" stroke="#262d3c" stroke-width="1.5"/>` +
+    p.cast.map(c => PAINT[c.who](c)).join('') +
+    (p.props || []).filter(o => o.kind === 'envelope').map(envelope).join('') +
+    p.bubbles.map(b => { const c = who(b.from); return bubble(b.text, b.kind, c ? c.x : W / 2, c ? TOP[c.who] : 0); }).join('') +
+    (p.props || []).filter(o => o.kind === 'stamp').map(o => bubble(o.text, 'stamp', o.x ?? W / 2)).join('');
+}
+function layout(svg) {
+  const placed = [];
+  svg.querySelectorAll('g.bub').forEach(g => {
+    const texts = [...g.querySelectorAll('text')], sx = +g.dataset.sx;
+    const w = Math.ceil(Math.max(...texts.map(t => t.getComputedTextLength()))) + 22, h = texts.length * +g.dataset.lh + 11;
+    let x = Math.min(Math.max(sx - w / 2, 6), W - 6 - w), y = 6, moved = true;
+    while (moved) { moved = false; for (const q of placed) if (x < q.x + q.w + 6 && q.x < x + w + 6 && y < q.y + q.h + 8 && q.y < y + h + 8) { y = q.y + q.h + 10; moved = true; } }
+    placed.push({ x, y, w, h });
+    const r = g.querySelector('rect');
+    r.setAttribute('width', w); r.setAttribute('height', h);
+    if (g.dataset.top) { const tx = Math.min(Math.max(sx - x, 16), w - 16);
+      g.querySelector('.t1').setAttribute('d', `M${tx - 8} ${h - 2} L${tx} ${h + 12} L${tx + 8} ${h - 2}`);
+      g.querySelector('.t2').setAttribute('d', `M${tx - 6.5} ${h - 3} L${tx} ${h + 9} L${tx + 6.5} ${h - 3}z`); }
+    g.setAttribute('transform', `translate(${x} ${y})` + (g.dataset.stamp ? ` rotate(-6 ${w / 2} ${h / 2})` : ''));
+  });
+}
+
+$('#kicker').textContent = LESSON.form;
+$('#title').innerHTML = LESSON.title;
+document.title = LESSON.form + ' · ' + $('#title').textContent;
+$('#analogy').innerHTML = `<span class="ico">${LESSON.analogy.icon}</span><span>${LESSON.analogy.text}</span>`;
+$('#legend').innerHTML = LESSON.legend.map(([c, t]) => `<span><i style="background:${HUE[c]}"></i>${t}</span>`).join('');
+$('#strip').innerHTML = STEPS.map((p, k) => `<div class="panel" data-n="${k + 1}"><div class="narr"><span class="pn">${k + 1}</span>${p.caption}</div><svg viewBox="0 0 ${W} ${H}">${scene(p)}</svg></div>`).join('');
+document.querySelectorAll('.panel svg').forEach(layout);
+$('#chain').innerHTML = LESSON.chain.map(([c, t]) => `<span class="c" style="color:${HUE[c]};border-color:${HUE[c]}">${t}</span>`).join('<i>→</i>');
+$('#deepT').textContent = LESSON.deeper.title;
+$('#deep').innerHTML = LESSON.deeper.html;
+$('#recall').innerHTML = `<h3>Recall</h3><div class="stmt">${LESSON.recall.q}</div><details><summary>Tap to reveal the answer and hints</summary><p class="ans">${LESSON.recall.statement}</p><ol>${LESSON.recall.hints.map(h => `<li>${h}</li>`).join('')}</ol></details>`;
+$('#src').textContent = LESSON.source;
+
+const panels = [...document.querySelectorAll('.panel')];
+$('#dots').innerHTML = STEPS.map(() => '<span></span>').join('');
+const dots = [...document.querySelectorAll('#dots span')];
+let i = -1;
+function go(k) {
+  k = Math.max(0, Math.min(STEPS.length - 1, k));
+  if (k === i) return;
+  const first = i < 0;
+  i = k;
+  const rowEnd = (Math.floor(i / COLS) + 1) * COLS;
+  panels.forEach((p, n) => { p.classList.toggle('future', n > i); p.classList.toggle('later', n >= rowEnd); p.classList.toggle('now', n === i); p.classList.remove('glow'); });
+  void panels[i].offsetWidth;
+  panels[i].classList.add('glow');
+  $('#chain').classList.toggle('show', i === STEPS.length - 1);
+  $('#cap').innerHTML = STEPS[i].point;
+  dots.forEach((d, n) => d.className = n === i ? 'on' : n < i ? 'done' : '');
+  $('#count').textContent = `${i + 1} / ${STEPS.length}`;
+  $('#prev').disabled = i === 0;
+  $('#next').disabled = i === STEPS.length - 1;
+  location.hash = i + 1;
+  if (first && i === 0) return;
+  const pr = panels[i].getBoundingClientRect(), cr = $('#cap').getBoundingClientRect(), limit = innerHeight - 80;
+  const dy = cr.bottom > limit ? Math.min(cr.bottom - limit, pr.top - 12) : pr.top < 0 ? pr.top - 12 : 0;
+  if (dy) scrollBy({ top: dy, behavior: first ? 'auto' : 'smooth' });
+}
+$('#prev').onclick = () => go(i - 1);
+$('#next').onclick = () => go(i + 1);
+dots.forEach((d, n) => d.onclick = () => go(n));
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body></html>

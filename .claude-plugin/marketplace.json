@@ -1,0 +1,12 @@
+{
+  "name": "explain-visually",
+  "description": "The explain-visually plugin: visual lesson pages from 17 templates.",
+  "owner": { "name": "Harinder", "url": "https://github.com/Harinder441" },
+  "plugins": [
+    {
+      "name": "explain-visually",
+      "source": "./",
+      "description": "Ask Claude to explain something visually and get a one-file lesson page, checked headless before you see it."
+    }
+  ]
+}

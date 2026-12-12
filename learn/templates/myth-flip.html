@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Myth flip · 5 JWT myths, flipped</title>
+<meta name="lesson:form" content="Myth flip">
+<meta name="lesson:job" content="Fix my model">
+<meta name="lesson:use-for" content="a belief you probably hold that is wrong, flipped to the right one against a real specimen">
+<meta name="lesson:concept" content="5 JWT myths, flipped">
+<meta name="lesson:edit" content="LESSON.specimen (the real thing: parts with raw text, name, colour, decoded lines with ids), LESSON.myths (think, actually, lit = parts to light + line notes + part tags, note/sub = captions after the flip, pic = list of arrow / timeline / chain, tags = chips starting with ✓ or ✗), LESSON.legend, analogy, deeper, recall, source. Two steps per myth plus one summary step, all derived.">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1115;--bg2:#0b0d11;--s1:#151922;--s2:#1b2030;--s3:#222839;--bd:#2a3142;--bd2:#353d52;
+  --tx:#e8eaf0;--tx2:#b4bccd;--mu:#7f889c;
+  --blue:#7aa2f7;--purple:#bb9af7;--green:#9ece6a;--amber:#e0af68;--red:#f7768e;--cyan:#7dcfff;
+  --amber-bg:#2c2416;
+  --r:14px;--r2:10px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+code{font-family:var(--mono);font-size:.88em;background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:1px 5px}
+button{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--blue)}
+button.primary{background:var(--blue);color:#0b0d11;border-color:var(--blue);font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+
+.page{max-width:1180px;margin:0 auto;padding:28px 28px 120px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
+h1.title{font-size:30px;line-height:1.2;margin:6px 0 14px;letter-spacing:-.01em}
+.analogy{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,var(--amber-bg),transparent);border:1px solid #4a3c22;border-radius:var(--r);padding:12px 16px;margin:0 0 20px;color:var(--tx2)}
+.analogy .ico{font-size:26px}
+.analogy b{color:var(--amber)}
+.stage{position:relative;background:var(--bg2);border:1px solid var(--bd);border-radius:18px;padding:18px 22px 22px;overflow:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2);margin-bottom:14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:99px;color:#0b0d11}
+.pill.red{background:var(--red)} .pill.green{background:var(--green)}
+.caption{font-size:19px;line-height:1.45;font-weight:600;margin:18px 0 4px}
+.caption em{font-style:normal;color:var(--blue)}
+.caption-sub{color:var(--tx2);margin:0 0 6px}
+details.deeper{border:1px solid var(--bd);border-radius:var(--r2);background:var(--s1);margin:10px 0}
+details.deeper>summary{cursor:pointer;padding:9px 12px;color:var(--tx2);list-style:none;font-size:14px}
+details.deeper>summary::before{content:"＋ ";color:var(--blue)}
+details.deeper[open]>summary::before{content:"－ "}
+details.deeper>div{padding:2px 14px 12px;color:var(--tx2)}
+pre.json{background:#0a0c10;border:1px solid var(--bd);border-radius:var(--r2);padding:12px 14px;font:12.5px/1.55 var(--mono);overflow:auto;margin:6px 0;color:var(--tx2)}
+.recall{background:repeating-linear-gradient(0deg,transparent 0 27px,#1d2232 27px 28px),var(--s1);border:1px solid var(--bd2);border-left:4px solid var(--amber);border-radius:var(--r);padding:16px 20px;margin-top:22px}
+.recall h3{margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.recall .stmt{font-size:17px;font-weight:600;margin-bottom:8px}
+.recall ol{margin:8px 0 0;padding-left:20px;color:var(--tx2)}
+.recall details summary{cursor:pointer;color:var(--mu);font-size:13px}
+.src{color:var(--mu);font-size:12px;margin-top:18px}
+.stepper{position:fixed;left:0;right:0;bottom:0;background:rgba(11,13,17,.92);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:10px 18px;display:flex;gap:12px;align-items:center;justify-content:center;z-index:20}
+.stepper .dots{display:flex;gap:6px}
+.stepper .dots span{width:9px;height:9px;border-radius:50%;background:var(--bd2);cursor:pointer;transition:all .2s}
+.stepper .dots span.on{background:var(--blue);width:22px;border-radius:5px}
+.stepper .dots span.done{background:#3d5594}
+.stepper .count{color:var(--mu);font-size:12.5px;min-width:70px;text-align:center}
+.stepper button{min-width:96px}
+
+.grid{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);gap:22px;align-items:stretch}
+.spec{display:flex;flex-direction:column;gap:8px}
+.dlbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:600}
+.tok{font:12.5px/1.5 var(--mono);word-break:break-all;background:#08090c;border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.tok .dot{color:var(--tx);font-weight:800;padding:0 1px}
+.seg{color:var(--c);border-radius:3px;transition:opacity .4s,background .4s}
+.seg.lit{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.seg.dim,.pane.dim{opacity:.22}
+.pane{border:1px solid var(--bd);border-left:3px solid var(--c);border-radius:10px;background:var(--s1);padding:7px 11px 8px;transition:opacity .4s,box-shadow .4s}
+.pane.lit{box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent),0 6px 24px color-mix(in srgb,var(--c) 10%,transparent)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--c);margin-bottom:3px}
+.tag{letter-spacing:0;text-transform:none;font-weight:600;font-size:11.5px;color:var(--tx2);background:var(--s3);border-radius:99px;padding:1px 8px}
+.tag:empty{display:none}
+.ln{font:12.5px/1.52 var(--mono);color:var(--tx2);white-space:pre;border-radius:4px;padding:0 4px;margin:0 -4px;transition:background .3s,color .3s}
+.ln .cm{color:var(--mu)}
+.ln.hot{background:rgba(122,162,247,.14);color:var(--tx)}
+.ln.hot::after{content:attr(data-note);font:600 11.5px var(--font);color:var(--blue);margin-left:10px;white-space:normal}
+
+.right{position:relative}
+.card{perspective:1600px;cursor:pointer;height:100%}
+.inner{display:grid;height:100%;min-height:360px;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.4,.1,.2,1)}
+.card.flipped .inner{transform:rotateY(180deg)}
+.card.noanim .inner{transition:none}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+.front{background:radial-gradient(120% 90% at 0% 0%,#3a1a24 0%,#1d1217 60%,#170f13 100%);border:1.5px solid #5c2a38}
+.back{background:radial-gradient(120% 90% at 0% 0%,#20361e 0%,#141c14 60%,#101610 100%);border:1.5px solid #3c5a2e;transform:rotateY(180deg)}
+.fh{display:flex;justify-content:space-between;align-items:center}
+.fh .n{color:var(--mu);font-size:12.5px;font-weight:600}
+.front .big{font-size:30px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:auto 0}
+.front .big::before{content:"“";color:var(--red)}
+.front .big::after{content:"”";color:var(--red)}
+.back .big{font-size:19px;line-height:1.4;font-weight:600}
+.back .big b{color:var(--green)}
+.hint{font-size:12.5px;color:#a77f8a;text-align:center}
+.hint kbd{font:600 11px var(--mono);border:1px solid #5c2a38;border-radius:5px;padding:1px 6px;color:var(--tx2)}
+.vis{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
+.flipped .vis>*{animation:rise .5s ease .7s both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+
+.pic{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.mp{font:14px var(--mono);background:#0b0d11;border:1px solid var(--bd2);border-radius:10px;padding:9px 14px;color:var(--tx2);overflow-wrap:anywhere;text-align:center;max-width:100%}
+.mp.ok{color:var(--green);border-color:#3c5a2e}
+.arw{color:var(--mu);font-size:13px;text-align:center}
+.tl{width:100%;max-width:440px}
+.tl text{font:600 12px var(--font);fill:var(--tx2)}
+.tl .span{stroke-dasharray:1;stroke-dashoffset:1}
+.flipped .tl .span{animation:draw 1s ease .8s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.chain .cl{font:700 13px var(--mono);color:var(--tx);margin-right:4px}
+.gate{font:13.5px/1.3 var(--mono);text-align:center;padding:8px 11px;border-radius:9px;border:1.5px solid #3c5a2e;background:#0b0d11;color:var(--tx)}
+.gate small{display:block;font:600 11.5px var(--font);color:var(--mu);margin-top:2px}
+.chain .sep{color:var(--mu)}
+.end{font-weight:700;font-size:14.5px}
+.ok{color:var(--green)} .no{color:var(--red)}
+.tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{font-size:13.5px;padding:4px 11px;border-radius:99px;background:rgba(255,255,255,.04);border:1px solid var(--bd2);color:var(--tx2)}
+.chip.ok{border-color:#3e6a2c} .chip.no{border-color:#6a2c3a}
+
+.sum{display:none;flex-direction:column;gap:8px;height:100%}
+.stage.final .sum{display:flex}
+.stage.final .card{display:none}
+.tile{display:grid;grid-template-columns:22px 1fr;gap:2px 10px;background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;flex:1;align-content:center;animation:rise .45s ease both}
+.tile .num{grid-row:span 2;font:700 13px var(--mono);color:var(--mu);align-self:center}
+.tile .my{font-size:13px;color:#c07a88;text-decoration:line-through;text-decoration-color:rgba(247,118,142,.6)}
+.tile .re{font-size:14px;font-weight:600}
+.tile .re b{color:var(--green)}
+
+@media (max-width:760px){
+  .page{padding:16px 14px 110px}
+  h1.title{font-size:23px}
+  .caption{font-size:17px}
+  .stage{padding:12px;border-radius:14px}
+  .legend{gap:6px 12px;font-size:12px}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .right{order:-1}
+  .inner{min-height:300px}
+  .face{padding:16px}
+  .front .big{font-size:24px}
+  .back .big{font-size:17px}
+  .tok{font-size:11.5px}
+  .ln{font-size:11.5px}
+  .ln.hot::after{display:block;margin:0 0 2px}
+  .pane.dim,.stage.final .spec{display:none}
+  .mp{font-size:12px;padding:7px 10px}
+  .gate{font-size:12px;padding:6px 8px}
+  .gate small{font-size:10.5px}
+  .chip,.end{font-size:12.5px}
+  .stepper{gap:8px;padding:10px}
+  .stepper button{min-width:0;padding:8px 11px;white-space:nowrap}
+  .stepper .dots{gap:4px}
+  .stepper .dots span{width:7px;height:7px}
+  .stepper .dots span.on{width:16px}
+  .stepper .count{min-width:40px}
+}
+@media (max-width:760px){
+  .page{padding-bottom:220px}
+  .capbox{position:fixed;left:0;right:0;bottom:57px;z-index:19;background:#0f1219;border-top:1px solid var(--bd);box-shadow:0 -10px 30px rgba(0,0,0,.45);padding:10px 14px 8px}
+  .capbox .caption{font-size:15.5px;margin:0;min-height:0}
+  .capbox .caption-sub{font-size:13.5px;line-height:1.45;margin:3px 0 0}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker" id="kicker"></div>
+  <h1 class="title" id="title"></h1>
+  <div class="analogy"><span class="ico" id="aIco"></span><div id="aTxt"></div></div>
+
+  <div class="stage" id="stage">
+    <div class="legend" id="legend"></div>
+    <div class="grid">
+      <div class="spec" id="spec"></div>
+      <div class="right">
+        <div class="card" id="card"><div class="inner">
+          <div class="face front"><div class="fh"><span class="pill red" id="lThink"></span><span class="n" id="nF"></span></div><div class="big" id="think"></div><div class="hint" id="hint"></div></div>
+          <div class="face back"><div class="fh"><span class="pill green" id="lAct"></span><span class="n" id="nB"></span></div><div class="big" id="actually"></div><div class="vis" id="vis"></div></div>
+        </div></div>
+        <div class="sum" id="sum"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="capbox"><div class="caption" id="cap"></div>
+  <p class="caption-sub" id="sub"></p></div>
+
+  <details class="deeper"><summary id="dSum"></summary><div id="dBody"></div></details>
+
+  <div class="recall"><h3>Recall</h3><div class="stmt" id="rStmt"></div><details><summary id="rSum"></summary><ol id="rHints"></ol></details></div>
+
+  <div class="src" id="src"></div>
+</div>
+
+<div class="stepper"><button id="prev">← Back</button><div class="dots" id="dots"></div><span class="count" id="count"></span><button class="primary" id="next">Next →</button></div>
+
+<script>
+const LESSON = {
+  form: 'Myth flip',
+  title: '5 JWT myths, flipped',
+  analogy: { icon: '✉️', html: 'A JWT is a <b>postcard with a wax seal</b>. Anyone can read it; nobody can change it without breaking the seal.' },
+  legend: [['cyan', 'header'], ['purple', 'payload'], ['amber', 'signature'], ['blue', 'the line this myth is about'], ['red', 'you think'], ['green', 'actually']],
+  labels: { think: 'You think', actually: 'Actually', hint: 'Decide, then flip: <kbd>→</kbd> or tap', myth: 'Myth' },
+  ask: { cap: '<em>Myth {n} of {N}.</em> True or false? Decide, then flip.', sub: 'The lit part of the token is where this myth lives.' },
+  final: { cap: 'All five on one card. <em>Cover the bottom line of each</em> and say it back.', sub: 'Then open the recall card below and check the hints.' },
+  specimen: {
+    label: 'Sample JWT',
+    sep: '.',
+    parts: [
+      { id: 'h', name: 'Header', colour: 'cyan', raw: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9',
+        lines: [{ id: 'alg', text: '{"alg": "HS256", "typ": "JWT"}' }] },
+      { id: 'p', name: 'Payload', colour: 'purple', raw: 'eyJzdWIiOiJ1XzQyIiwicm9sZSI6ImFkbWluIiwiaXNzIjoiYXV0aC5leGFtcGxlLmNvbSIsImF1ZCI6ImFwaS5leGFtcGxlLmNvbSIsImlhdCI6MTc5NDkxMjMwMCwiZXhwIjoxNzk0OTEzMjAwfQ',
+        lines: [
+          { text: '{' },
+          { id: 'sub', text: '  "sub": "u_42",' },
+          { id: 'role', text: '  "role": "admin",' },
+          { id: 'iss', text: '  "iss": "auth.example.com",' },
+          { id: 'aud', text: '  "aud": "api.example.com",' },
+          { id: 'iat', text: '  "iat": 1794912300,', cm: '10:45 UTC' },
+          { id: 'exp', text: '  "exp": 1794913200', cm: '11:00 UTC' },
+          { text: '}' },
+        ] },
+      { id: 's', name: 'Signature', colour: 'amber', raw: 'YI9ij1uLCtl_Ozh54FB56hfhnPBUMQYMuBoqIBRXkX8',
+        lines: [{ id: 'sig', text: 'HMACSHA256(header.payload, secret)' }] },
+    ],
+  },
+  myths: [
+    { think: 'A JWT is encrypted.',
+      actually: 'It is <b>signed, not encrypted</b>. Header and payload are base64url: anyone can decode them.',
+      lit: { parts: ['h', 'p'], tags: { h: 'anyone can decode', p: 'anyone can decode' }, lines: { role: '← readable by anyone' } },
+      note: 'Base64url is <em>encoding</em>, not encryption. Never put secrets in a JWT.',
+      sub: 'Need secrecy? That is JWE, a different format. A normal JWT (a JWS) only proves who signed it.',
+      pic: [{ kind: 'arrow', from: 'eyJzdWIiOiJ1XzQyIiwicm9sZSI6ImFkbWluIn0', label: '↓ base64url decode, no key needed', to: '{"sub":"u_42","role":"admin"}' }],
+      tags: ['✓ signature = tamper seal', '✗ not a lock'] },
+    { think: 'Logging out kills the token.',
+      actually: 'It stays <b>valid until <code>exp</code></b>. Logout deletes your copy; a stolen copy still works.',
+      lit: { parts: ['p'], tags: { p: 'no “revoked” field exists' }, lines: { exp: '← valid till 11:00, logout or not' } },
+      note: 'A token can’t be recalled. Keep <em>exp</em> short, or check a denylist.',
+      sub: 'Logout = delete the client copy, plus (optionally) denylist its <code>jti</code> until it expires.',
+      pic: [{ kind: 'timeline', points: [[0, '10:45 iat'], [5, '10:50 logout'], [15, '11:00 exp']], span: [5, 15, 'stolen copy still accepted'] }],
+      tags: ['✓ short exp + refresh token', '✓ denylist its jti until exp'] },
+    { think: 'It has a signature, so I can trust the claims.',
+      actually: 'Only <b>after you verify it</b>: the signature with the alg <i>you</i> expect, then <code>exp</code>, <code>aud</code>, <code>iss</code>.',
+      lit: { parts: ['h', 's'], tags: { s: 'check this first' }, lines: { alg: '← you pick it, not the token', sig: '← recompute and compare' } },
+      note: 'Trust comes from <em>your checks</em>, not from the token’s shape.',
+      sub: '<code>jwt.decode()</code> checks nothing. Use <code>verify()</code> with a pinned algorithm list.',
+      pic: [{ kind: 'chain', items: [['verify sig', 'alg pinned: HS256'], ['exp > now', 'not expired'], ['aud', 'meant for me'], ['iss', 'from my issuer']], end: '✓ all four pass → now trust the claims' }],
+      tags: ['✗ alg "none"', '✗ alg taken from the token'] },
+    { think: 'Put everything in it: saves a database lookup.',
+      actually: 'It <b>rides on every request</b> and <b>anyone can read it</b>. Keep it to who and what role.',
+      lit: { parts: ['p'], tags: { p: 'sent with every request' }, lines: { sub: '← enough', role: '← enough' } },
+      note: 'Small token: <em>who</em> and <em>what role</em>. Look the rest up.',
+      sub: 'Every byte goes out on every request, and every byte is readable.',
+      pic: [{ kind: 'arrow', from: 'sub, role, email, phone, address, cart, permissions[180]…', label: '↓ trim to what every request needs', to: 'sub, role, exp' }],
+      tags: ['✗ PII, secrets, big lists', 'cookie cap ≈4 KB'] },
+    { think: 'To check a JWT, a service needs the signing key.',
+      actually: 'Only with <b>HS256</b> (one shared secret). With <b>RS256</b> a private key signs and a public key verifies.',
+      lit: { parts: ['h', 's'], tags: { h: 'alg = how it was signed', s: 'made with the key' }, lines: { alg: '← HS256 = one shared secret', sig: '← RS256: private key here' } },
+      note: 'HS256 = one shared secret. RS256 = <em>private key signs, public key verifies</em>.',
+      sub: 'Many services verifying? Prefer RS256 or ES256 so only the auth server can mint tokens.',
+      pic: [
+        { kind: 'chain', label: 'HS256', items: [['Auth signs', '🔑 secret'], ['API verifies', '🔑 same secret']], end: '✗ any API could also forge tokens' },
+        { kind: 'chain', label: 'RS256', items: [['Auth signs', '🔐 private key'], ['API verifies', '🔓 public key']], end: '✓ APIs can check but can’t forge' },
+      ] },
+  ],
+  deeper: {
+    summary: 'Deeper: alg confusion, JWE, revocation, the sample token',
+    html: `<p><b>Alg confusion:</b> if a server reads <code>alg</code> from the token, an attacker can switch RS256 → HS256 and sign with the <i>public</i> key as the HMAC secret, or send <code>alg: none</code> with no signature. Fix: the verifier decides the algorithm, never the token.</p>
+<pre class="json">// do
+jwt.verify(token, publicKey, { algorithms: ['RS256'], audience: 'api.example.com', issuer: 'auth.example.com' })
+// don't
+jwt.decode(token)   // reads claims, checks nothing</pre>
+<p><b>Encryption:</b> a JWE (RFC 7516) encrypts the payload; a normal JWT is a JWS (RFC 7515), signed only. <b>Revocation:</b> give tokens a <code>jti</code> and keep a denylist until <code>exp</code>, or keep access tokens short (≈5–15 min) and revoke the refresh token. <b>Clock skew:</b> allow a small leeway (≈30–60 s) on <code>exp</code>/<code>nbf</code>.</p>
+<p><b>The sample token</b> is real: header and payload are the base64url of the JSON shown (compact, no spaces), and the signature is HMAC-SHA256 with the demo secret <code>demo-secret</code>, so it verifies on jwt.io.</p>`,
+  },
+  recall: {
+    stmt: 'A JWT is signed, not secret: anyone can read it, nobody can change it unnoticed. Trust it only after you verify the signature with the algorithm you expect and check exp, aud and iss; keep it small and plan how to revoke it.',
+    summary: 'Test yourself first, then open the hints',
+    hints: [
+      'Three base64url parts: header . payload . signature. Decode ≠ decrypt.',
+      'Logout can’t recall a token: short <code>exp</code> + refresh, or a <code>jti</code> denylist.',
+      'Verify order: signature with a pinned alg (never <code>none</code>) → exp → aud → iss.',
+      'Rides on every request and is readable: IDs and roles only, no PII or secrets.',
+      'HS256 = one shared secret (any verifier can forge). RS256 = private signs, public verifies.',
+    ],
+  },
+  source: 'Source: RFC 7519 (JWT), RFC 7515 (JWS), RFC 7516 (JWE), RFC 8725 (JWT Best Current Practices), OWASP JWT Cheat Sheet.',
+};
+const M = LESSON.myths;
+const STEPS = [...M.flatMap((m, k) => [{ k, back: false }, { k, back: true }]), { final: true }];
+
+const $ = (id) => document.getElementById(id);
+const tone = (t) => (t.startsWith('✓') ? 'ok' : t.startsWith('✗') ? 'no' : '');
+const L = LESSON.labels;
+
+$('kicker').textContent = LESSON.form;
+$('title').textContent = LESSON.title;
+$('aIco').textContent = LESSON.analogy.icon;
+$('aTxt').innerHTML = LESSON.analogy.html;
+$('legend').innerHTML = LESSON.legend.map(([c, t]) => `<span><i style="background:var(--${c})"></i>${t}</span>`).join('');
+$('lThink').textContent = L.think;
+$('lAct').textContent = L.actually;
+$('hint').innerHTML = L.hint;
+$('dSum').textContent = LESSON.deeper.summary;
+$('dBody').innerHTML = LESSON.deeper.html;
+$('rStmt').textContent = LESSON.recall.stmt;
+$('rSum').textContent = LESSON.recall.summary;
+$('rHints').innerHTML = LESSON.recall.hints.map((h) => `<li>${h}</li>`).join('');
+$('src').textContent = LESSON.source;
+
+const S = LESSON.specimen;
+$('spec').innerHTML = `<div class="dlbl">${S.label}</div><div class="tok">${S.parts.map((p) => `<span class="seg" data-s="${p.id}" style="--c:var(--${p.colour})">${p.raw}</span>`).join(`<span class="dot">${S.sep}</span>`)}</div>` +
+  S.parts.map((p) => `<div class="pane" data-s="${p.id}" style="--c:var(--${p.colour})"><div class="ph"><b>${p.name}</b><span class="tag"></span></div>${p.lines.map((l) => `<div class="ln" data-f="${l.id || ''}">${l.text}${l.cm ? `  <span class="cm">${l.cm}</span>` : ''}</div>`).join('')}</div>`).join('');
+$('sum').innerHTML = M.map((m, k) => `<div class="tile" style="animation-delay:${k * 90}ms"><span class="num">${k + 1}</span><span class="my">${m.think}</span><span class="re">${m.actually}</span></div>`).join('');
+
+const PIC = {
+  arrow: (p) => `<div class="mp">${p.from}</div><div class="arw">${p.label}</div><div class="mp ok">${p.to}</div>`,
+  timeline: (p) => {
+    const ats = p.points.map(([a]) => a), lo = Math.min(...ats), hi = Math.max(...ats);
+    const x = (a) => 16 + ((a - lo) / (hi - lo || 1)) * 308;
+    const anchor = (k) => (k === 0 ? 'start' : k === p.points.length - 1 ? 'end' : 'middle');
+    const [a, b, label] = p.span;
+    return `<svg class="tl" viewBox="0 0 340 84"><line x1="16" y1="44" x2="324" y2="44" stroke="#2a3142" stroke-width="10" stroke-linecap="round"/>` +
+      `<line class="span" pathLength="1" x1="${x(a)}" y1="44" x2="${x(b)}" y2="44" stroke="#f7768e" stroke-width="10" stroke-linecap="round"/>` +
+      `<text x="${(x(a) + x(b)) / 2}" y="24" text-anchor="middle" style="fill:#f7768e">${label}</text>` +
+      p.points.map(([at, t], k) => `<circle cx="${x(at)}" cy="44" r="6" fill="#e8eaf0"/><text x="${x(at)}" y="74" text-anchor="${anchor(k)}">${t}</text>`).join('') + '</svg>';
+  },
+  chain: (p) => `<div class="chain">${p.label ? `<b class="cl">${p.label}</b>` : ''}${p.items.map(([t, s]) => `<span class="gate">${t}<small>${s}</small></span>`).join('<span class="sep">→</span>')}</div>${p.end ? `<div class="end ${tone(p.end)}">${p.end}</div>` : ''}`,
+};
+
+function light(lit, back) {
+  document.querySelectorAll('.spec [data-s]').forEach((e) => {
+    const on = !lit || lit.parts.includes(e.dataset.s);
+    e.classList.toggle('lit', !!lit && on);
+    e.classList.toggle('dim', !on);
+  });
+  document.querySelectorAll('.pane').forEach((p) => { p.querySelector('.tag').textContent = (back && lit.tags && lit.tags[p.dataset.s]) || ''; });
+  document.querySelectorAll('.ln[data-f]').forEach((l) => {
+    const note = back && lit.lines && lit.lines[l.dataset.f];
+    l.classList.toggle('hot', !!note);
+    l.dataset.note = note || '';
+  });
+}
+
+const card = $('card');
+let i = 0, shown = -1;
+function fill(k, back) {
+  const m = M[k];
+  card.classList.add('noanim');
+  card.classList.toggle('flipped', back);
+  $('think').textContent = m.think;
+  $('actually').innerHTML = m.actually;
+  $('vis').innerHTML = (m.pic || []).map((p) => `<div class="pic">${PIC[p.kind](p)}</div>`).join('') +
+    (m.tags ? `<div class="tags">${m.tags.map((t) => `<span class="chip ${tone(t)}">${t}</span>`).join('')}</div>` : '');
+  $('nF').textContent = $('nB').textContent = `${L.myth} ${k + 1} / ${M.length}`;
+  card.offsetWidth;
+  requestAnimationFrame(() => card.classList.remove('noanim'));
+  shown = k;
+}
+
+function show(n) {
+  i = Math.max(0, Math.min(STEPS.length - 1, n));
+  const s = STEPS[i];
+  $('stage').classList.toggle('final', !!s.final);
+  if (s.final) {
+    light(null, false);
+    $('cap').innerHTML = LESSON.final.cap;
+    $('sub').innerHTML = LESSON.final.sub;
+    shown = -1;
+  } else {
+    const m = M[s.k];
+    if (s.k !== shown) fill(s.k, s.back);
+    card.classList.toggle('flipped', s.back);
+    light(m.lit, s.back);
+    $('cap').innerHTML = s.back ? m.note : LESSON.ask.cap.replace('{n}', s.k + 1).replace('{N}', M.length);
+    $('sub').innerHTML = s.back ? m.sub : LESSON.ask.sub;
+  }
+  $('next').textContent = !s.final && !s.back ? 'Flip ↻' : 'Next →';
+  $('dots').innerHTML = STEPS.map((_, k) => `<span class="${k === i ? 'on' : k < i ? 'done' : ''}" data-k="${k}"></span>`).join('');
+  $('count').textContent = `${i + 1} / ${STEPS.length}`;
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === STEPS.length - 1;
+  location.hash = i + 1;
+}
+
+card.onclick = () => show(STEPS[i].back ? i - 1 : i + 1);
+$('dots').onclick = (e) => { if (e.target.dataset.k) show(+e.target.dataset.k); };
+$('prev').onclick = () => show(i - 1);
+$('next').onclick = () => show(i + 1);
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); });
+show((+location.hash.slice(1) || 1) - 1);
+</script>
+</body>
+</html>

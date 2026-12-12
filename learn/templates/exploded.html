@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exploded view · One Claude tool-use round trip</title>
+<meta name="lesson:form" content="Exploded view">
+<meta name="lesson:job" content="Look inside">
+<meta name="lesson:use-for" content="what one thing (a payload, a file, a config, a message) is made of, part by part">
+<meta name="lesson:concept" content="One Claude tool-use round trip, the real JSON part by part">
+<meta name="lesson:edit" content="LESSON.docs (tab, head, text = the real artefact), LESSON.parts (key, name, meaning, colour, icon = SVG paths or an emoji, group, match = a string, several strings or [from,to] line numbers; a matched line that opens a bracket extends to its close), LESSON.steps (doc, show, glow, cap, sub; optional mark = text to outline everywhere, note = light the group note, meaning = per-part text override). No JS changes.">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1115;--bg2:#0b0d11;--s1:#151922;--s2:#1b2030;--s3:#222839;--bd:#2a3142;--bd2:#353d52;
+  --tx:#e8eaf0;--tx2:#b4bccd;--mu:#7f889c;
+  --blue:#7aa2f7;--purple:#bb9af7;--green:#9ece6a;--amber:#e0af68;--red:#f7768e;--cyan:#7dcfff;--pink:#ff9ecd;
+  --amber-bg:#2c2416;
+  --r:14px;--r2:10px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+code{font-family:var(--mono);font-size:.88em;background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:1px 5px}
+button{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s;white-space:nowrap}
+button:hover{border-color:var(--blue)}
+button.primary{background:var(--blue);color:#0b0d11;border-color:var(--blue);font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+
+.page{max-width:1180px;margin:0 auto;padding:28px 28px 120px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
+h1.title{font-size:30px;line-height:1.2;margin:6px 0 14px;letter-spacing:-.01em}
+.analogy{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,var(--amber-bg),transparent);border:1px solid #4a3c22;border-radius:var(--r);padding:12px 16px;margin:0 0 20px;color:var(--tx2)}
+.analogy .ico{font-size:26px}
+.analogy b{color:var(--amber)}
+.stage{position:relative;background:var(--bg2);border:1px solid var(--bd);border-radius:18px;padding:18px 22px 22px;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--tx2);margin:0 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-family:var(--mono)}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.caption{font-size:19px;line-height:1.45;font-weight:600;margin:18px 0 4px}
+.caption em{font-style:normal;color:var(--cc,var(--blue))}
+.caption-sub{color:var(--tx2);margin:0 0 6px;min-height:3.1em}
+@keyframes glow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.glow{animation:glow 1.1s ease-out 2}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.flow{stroke-dasharray:6 4;animation:dash .8s linear infinite}
+
+.stepper{position:fixed;left:0;right:0;bottom:0;background:rgba(11,13,17,.92);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:10px 18px;display:flex;gap:12px;align-items:center;justify-content:center;z-index:20}
+.stepper .dots{display:flex;gap:6px}
+.stepper .dots span{width:9px;height:9px;border-radius:50%;background:var(--bd2);cursor:pointer;transition:all .2s}
+.stepper .dots span.on{background:var(--blue);width:22px;border-radius:5px}
+.stepper .dots span.done{background:#3d5594}
+.stepper .count{color:var(--mu);font-size:12.5px;min-width:70px;text-align:center}
+.recall{background:repeating-linear-gradient(0deg,transparent 0 27px,#1d2232 27px 28px),var(--s1);border:1px solid var(--bd2);border-left:4px solid var(--amber);border-radius:var(--r);padding:16px 20px;margin-top:22px}
+.recall h3{margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.recall .stmt{font-size:17px;font-weight:600;margin-bottom:8px}
+.recall ol{margin:6px 0 0;padding-left:20px;color:var(--tx2)}
+.recall details summary{cursor:pointer;color:var(--mu);font-size:13px}
+details.deeper{border:1px solid var(--bd);border-radius:var(--r2);background:var(--s1);margin:10px 0}
+details.deeper>summary{cursor:pointer;padding:9px 12px;color:var(--tx2);list-style:none;font-size:14px}
+details.deeper>summary::before{content:"＋ ";color:var(--blue)}
+details.deeper[open]>summary::before{content:"－ "}
+details.deeper>div{padding:2px 14px 12px;color:var(--tx2)}
+.deeper ul{margin:4px 0 0;padding-left:18px}
+.deeper li{margin:0 0 6px}
+.src{margin-top:22px;font-size:12px;color:var(--mu)}
+
+.anat{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 56px 370px;align-items:start}
+.code{background:#0a0c10;border:1px solid var(--bd);border-radius:var(--r2);padding:10px 0;font:12px/1.5 var(--mono);color:#6b7488;overflow:hidden}
+.code .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 14px 8px;margin-bottom:6px;border-bottom:1px solid var(--bd);color:var(--tx);font:600 12.5px var(--mono)}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tabs span{font:600 11.5px var(--mono);padding:3px 8px;border-radius:8px;border:1px solid var(--bd);color:var(--mu);background:var(--s1);cursor:pointer;transition:all .3s}
+.tabs span.on{color:var(--tx);border-color:var(--tx2);background:var(--s3)}
+.tabs span.done{color:var(--tx2)}
+.code .hd>span{white-space:nowrap}
+.code .l{white-space:pre;padding:0 14px 0 calc(14px + var(--i)*1ch);transition:background .35s,box-shadow .35s}
+.code .l.on{background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:inset 3px 0 0 var(--c)}
+.k{color:#dfe4ee} .s{color:#a7b3c9} .n{color:#cdbfa3} .dim{color:#566078}
+.mk{border-radius:3px;transition:all .3s}
+.mk.on{background:rgba(232,234,240,.14);outline:1px solid var(--tx);color:var(--tx)}
+.parts{display:flex;flex-direction:column;gap:4px}
+.lane{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--mu);margin:2px 0 1px 2px}
+.lane b{color:var(--tx2)}
+.note{margin:2px 0;padding:4px 10px;border-radius:10px;border:1px dashed var(--bd2);font-size:12px;color:var(--mu);opacity:.35;transition:all .35s}
+.note b{font-family:var(--mono);font-weight:600;color:var(--tx2)}
+.note.on{opacity:1;border-color:var(--pink);color:var(--tx2);background:color-mix(in srgb,var(--pink) 8%,transparent)}
+.part{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:center;padding:5px 10px;min-height:44px;border-radius:12px;background:var(--s1);border:1.5px solid var(--bd2);transition:all .35s}
+.part .ic{width:32px;height:32px;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,#10131a);display:grid;place-items:center;font-size:18px}
+.part svg{width:32px;height:32px;padding:4px;stroke:var(--c);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.part .t{font-size:13.5px;font-weight:700;line-height:1.25}
+.part .t code{font-size:11.5px;color:var(--c);background:none;border:none;padding:0;margin-right:6px}
+.part .m{font-size:12px;color:var(--mu);line-height:1.3}
+.part.ghost{opacity:.3;border-style:dashed;filter:saturate(.2)}
+.part.lit{border-color:var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 12%,var(--s1)),var(--s1));box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent),0 8px 26px color-mix(in srgb,var(--c) 18%,transparent)}
+.part.lit .m{color:var(--tx2)}
+.bar{display:inline-block;height:7px;width:calc(var(--w)*1px);background:var(--c);border-radius:2px;margin:0 6px 0 3px;vertical-align:1px}
+#wires{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#wires path{fill:none;stroke-width:2}
+
+@media (max-width:900px){
+  .anat{grid-template-columns:minmax(0,1fr);gap:12px}
+  .gut,#wires,.lane,.part:not(.lit),.note:not(.on){display:none}
+  .part.lit{box-shadow:inset 4px 0 0 var(--c)}
+}
+@media (max-width:760px){
+  .page{padding:16px 14px 110px}
+  h1.title{font-size:23px}
+  .caption{font-size:17px}
+  .stage{padding:12px;border-radius:14px}
+  .analogy{font-size:14px;line-height:1.45;padding:10px 12px;gap:10px;margin-bottom:14px}
+  .legend{gap:4px 12px;font-size:11px;margin-bottom:10px}
+  .stepper{gap:8px;padding:8px 10px}
+  .stepper .count{min-width:36px}
+  .code{font-size:11px}
+  .code .hd{flex-wrap:wrap;padding:0 10px 8px}
+  .code .l{padding:0 8px 0 calc(8px + (var(--i) + 2)*1ch);text-indent:-2ch;white-space:pre-wrap;word-break:break-word}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker" id="kicker"></div>
+  <h1 class="title" id="title"></h1>
+  <div class="analogy" id="analogy"></div>
+  <div class="stage">
+    <div class="legend" id="legend"></div>
+    <div class="anat" id="anat">
+      <div class="code" id="code"></div>
+      <div class="gut"></div>
+      <div class="parts" id="parts"></div>
+      <svg id="wires"></svg>
+    </div>
+  </div>
+  <div class="caption" id="cap"></div>
+  <p class="caption-sub" id="sub"></p>
+  <details class="deeper"><summary id="deeperSum"></summary><div><ul id="deeper"></ul></div></details>
+  <div class="recall"><h3>Recall</h3><div class="stmt" id="stmt"></div><details><summary>Hints (try it yourself first)</summary><ol id="hints"></ol></details></div>
+  <div class="src" id="src"></div>
+</div>
+<div class="stepper"><button id="prev">← Back</button><div class="dots" id="dots"></div><span class="count" id="count"></span><button class="primary" id="next">Next →</button></div>
+
+<script>
+const LESSON = {
+  kicker: 'Exploded view',
+  title: 'One Claude tool-use round trip, part by part',
+  analogy: { icon: '🧾', anchor: 'Like a help desk with a clipboard:', text: 'you hand over the whole file every visit; the clerk either answers or hands back an errand slip (go check X), and you come back with the result.' },
+  docs: [
+    { id: 'req1', tab: '① request →', head: 'POST /v1/messages', text:
+`{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 1024,
+  "system": "You are a weather assistant. Be brief.",
+  "messages": [
+    { "role": "user", "content": "What's the weather in Paris?" }
+  ],
+  "tools": [
+    {
+      "name": "get_weather",
+      "description": "Current weather for a city",
+      "input_schema": {
+        "type": "object",
+        "properties": { "city": { "type": "string" } },
+        "required": ["city"]
+      }
+    }
+  ]
+}` },
+    { id: 'res1', tab: '② response ←', head: '200 OK', text:
+`{
+  "id": "msg_01…",
+  "role": "assistant",
+  "model": "claude-sonnet-5-5",
+  "content": [
+    { "type": "text", "text": "I'll check Paris." },
+    { "type": "tool_use",
+      "id": "toolu_01A…",
+      "name": "get_weather",
+      "input": { "city": "Paris" } }
+  ],
+  "stop_reason": "tool_use",
+  "usage": { "input_tokens": 412, "output_tokens": 58 }
+}` },
+    { id: 'req2', tab: '③ request →', head: 'POST /v1/messages', text:
+`{
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 1024,
+  "system": "You are a weather assistant. Be brief.",
+  "tools": [ { "name": "get_weather", ~… same as before~ } ],
+  "messages": [
+    { "role": "user", "content": "What's the weather in Paris?" },
+    { "role": "assistant", "content": [
+      { "type": "text", "text": "I'll check Paris." },
+      { "type": "tool_use", "id": "toolu_01A…",
+        "name": "get_weather", "input": { "city": "Paris" } }
+    ] },
+    { "role": "user", "content": [
+      { "type": "tool_result",
+        "tool_use_id": "toolu_01A…",
+        "content": "18°C, light rain" }
+    ] }
+  ]
+}` },
+    { id: 'res2', tab: '④ response ←', head: '200 OK', text:
+`{
+  "id": "msg_02…",
+  "role": "assistant",
+  "model": "claude-sonnet-5-5",
+  "content": [
+    { "type": "text", "text": "Paris: 18°C with light rain." }
+  ],
+  "stop_reason": "end_turn",
+  "usage": { "input_tokens": 498, "output_tokens": 14 }
+}` }
+  ],
+  groups: [
+    { id: 'send', label: '→ <b>You send</b> · request' },
+    { id: 'ret', note: '↑ your code runs <b>get_weather</b> → <b>"18°C, light rain"</b>', label: '← <b>Claude returns</b> · response' }
+  ],
+  parts: [
+    { id: 'model', group: 'send', key: 'model · max_tokens', name: 'Order slip', meaning: 'which model, and a cap on the reply length', colour: 'blue', match: ['"model"', '"max_tokens"'],
+      icon: '<circle cx="18" cy="19" r="11"/><path d="M18 19l6-5"/><path d="M10 25h16"/>' },
+    { id: 'system', group: 'send', key: 'system', name: 'Briefing card', meaning: 'rules it reads before the conversation', colour: 'amber', match: '"system"',
+      icon: '<rect x="7" y="6" width="22" height="25" rx="3"/><path d="M12 13h12M12 18h12M12 23h7"/><circle cx="18" cy="6" r="2"/>' },
+    { id: 'messages', group: 'send', key: 'messages', name: 'Conversation memory', meaning: 'the whole chat, resent on every call', colour: 'cyan', match: '"messages"',
+      icon: '<path d="M5 9h17v11H12l-5 4v-4H5z"/><path d="M26 14h5v11h-2v4l-5-4h-8v-3"/>' },
+    { id: 'tools', group: 'send', key: 'tools', name: 'Toolbox', meaning: 'what it may ask you to run, with an input_schema', colour: 'green', match: '"tools"',
+      icon: '<rect x="5" y="13" width="26" height="16" rx="2.5"/><path d="M13 13V9h10v4M5 19h26M16 19v3h4v-3"/>' },
+    { id: 'tool_result', group: 'send', key: 'tool_result', name: 'You hand back the answer', meaning: 'your tool’s output, matched by tool_use_id', colour: 'pink', match: '{ "role": "user", "content": [',
+      icon: '<path d="M6 21h8l4-4h8"/><path d="M22 13l4 4-4 4"/><rect x="6" y="8" width="8" height="8" rx="1.5"/><path d="M6 27h24"/>' },
+    { id: 'tool_use', group: 'ret', key: 'tool_use', name: 'It asks you to run something', meaning: 'id + name + input; your code runs it, not Claude', colour: 'purple', match: '"type": "tool_use"',
+      icon: '<path d="M5 8h26v15H15l-6 5v-5H5z"/><path d="M15 12l7 3.5-7 3.5z"/>' },
+    { id: 'stop', group: 'ret', key: 'stop_reason', name: 'Traffic light', meaning: '"tool_use" = your move · "end_turn" = done', colour: 'red', match: '"stop_reason"',
+      icon: '<rect x="12" y="4" width="12" height="28" rx="5"/><circle cx="18" cy="11" r="2.6"/><circle cx="18" cy="18" r="2.6"/><circle cx="18" cy="25" r="2.6"/>' },
+    { id: 'usage', group: 'ret', key: 'usage', name: 'Token meter', meaning: 'what you pay for: input + output tokens', colour: 'tx2', match: '"usage"',
+      icon: '<path d="M6 30h24"/><path d="M10 30V20M16 30V13M22 30V17M28 30V8"/>' }
+  ],
+  steps: [
+    { doc: 'req1', show: ['model'], glow: 'model', cap: 'Every call is one POST: pick the <em>model</em> and cap the reply with <em>max_tokens</em>.', sub: 'max_tokens limits output only. Hitting it ends the reply early with stop_reason "max_tokens".' },
+    { doc: 'req1', show: ['system'], glow: 'system', cap: '<em>system</em> is the briefing card: rules read before any message.', sub: 'It sits outside the conversation, so the user can’t "say" it.' },
+    { doc: 'req1', show: ['messages'], glow: 'messages', cap: '<em>messages</em> is the whole conversation so far. Here: one user turn.', sub: 'The API remembers nothing between calls. You send the history every time.' },
+    { doc: 'req1', show: ['tools'], glow: 'tools', cap: '<em>tools</em> is the toolbox: a name, a description and a JSON Schema for the input.', sub: 'Claude picks a tool from its description, so write it like a docstring for a colleague.' },
+    { doc: 'res1', show: ['tool_use'], glow: 'tool_use', cap: 'Claude answers with a <em>tool_use</em> block: "please run get_weather for Paris".', sub: 'stop_reason is "tool_use": the reply is paused, waiting for your code.' },
+    { doc: 'req2', show: ['tool_result'], glow: 'tool_result', mark: '"toolu_01A…"', note: true, cap: 'You run get_weather yourself, then send a <em>tool_result</em> with the same id.', sub: 'It goes in a user message. History now holds three turns: the question, Claude’s tool_use (unchanged), your result.' },
+    { doc: 'res2', show: ['stop'], glow: 'stop', note: true, cap: 'With the data in hand Claude replies in text, and <em>stop_reason</em> is "end_turn".', sub: 'Your loop: while stop_reason is "tool_use", run tools and call again. Stop at "end_turn".' },
+    { doc: 'res2', show: ['usage'], glow: 'usage', note: true, meaning: { usage: 'input: call ① ≈412 <i class="bar" style="--w:41"></i> call ③ ≈498 <i class="bar" style="--w:50"></i>' },
+      cap: '<em>usage</em> is the meter: input_tokens went ≈412 → ≈498 because you resent everything.', sub: 'Every round trip re-reads the whole history, so long tool loops cost more per call.' },
+    { doc: 'req2', show: ['model', 'system', 'tools', 'messages', 'tool_use', 'tool_result'], mark: '"toolu_01A…"', note: true, cap: 'The whole loop: <em>request → tool_use → tool_result → end_turn</em>.', sub: 'Same envelope every call; only messages grows.' }
+  ],
+  deeper: { summary: 'Edge cases and exact rules', items: [
+    '<b>Claude never runs your tool.</b> It returns a <code>tool_use</code> block; your code runs it and replies with a <code>tool_result</code> whose <code>tool_use_id</code> equals that block’s <code>id</code>.',
+    '<b>Parallel calls:</b> one response can hold several <code>tool_use</code> blocks. Send every <code>tool_result</code> back in one user message. A failed tool still gets a result, with <code>"is_error": true</code>.',
+    '<b>Stateless API:</b> the server keeps no chat memory, so every call resends system, tools and the full history. Prompt caching makes that resent prefix cheaper.',
+    '<b>Append the assistant turn unchanged.</b> On <code>claude-sonnet-5-5</code> adaptive thinking runs by default, so real responses also hold <code>thinking</code> blocks (empty text by default, left out above); pass them back as they came.',
+    '<b>Other stop reasons:</b> <code>max_tokens</code> (hit your cap), <code>stop_sequence</code>, <code>pause_turn</code>, <code>refusal</code>. Check <code>stop_reason</code> before reading <code>content</code>.',
+    '<b>Schema-valid inputs:</b> add <code>"strict": true</code> to a tool (its schema needs <code>additionalProperties: false</code>) so <code>input</code> always matches its <code>input_schema</code>.'
+  ] },
+  recall: {
+    statement: 'Tool use is a loop: send model + system + messages + tools → Claude replies with tool_use (stop_reason "tool_use") → you run it and send a tool_result with the same id, resending the whole history → repeat until stop_reason is "end_turn".',
+    hints: ['Name the four top-level fields of every request.', 'Which content block means "please run this", and which field tells your code to act?', 'Who actually executes get_weather?', 'How does the answer find its question?', 'Why does input_tokens grow on the second call?']
+  },
+  source: 'Source: Anthropic Messages API docs, tool use. Token counts are illustrative (≈); real counts include the tool-use system prompt.'
+};
+const STEPS = LESSON.steps;
+
+const $ = (id) => document.getElementById(id);
+const col = (c) => `var(--${c})`;
+const PART = Object.fromEntries(LESSON.parts.map((p) => [p.id, p]));
+const MARKS = [...new Set(STEPS.map((s) => s.mark).filter(Boolean))];
+const FIRST = {};
+STEPS.forEach((s, k) => s.show.forEach((id) => { if (!(id in FIRST)) FIRST[id] = k; }));
+let i = 0, doc = null, rows = [], spans = {}, owners = [];
+
+function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function hl(t) {
+  let h = esc(t).replace(/("(?:[^"\\]|\\.)*")(\s*:)?|\b(\d+|true|false|null)\b/g, (m, s, c, n) => s ? (c ? `<span class="k">${s}</span>${c}` : `<span class="s">${s}</span>`) : `<span class="n">${n}</span>`);
+  h = h.replace(/~([^~]*)~/g, '<span class="dim">$1</span>');
+  MARKS.forEach((m, k) => { h = h.split(esc(m)).join(`<span class="mk" data-m="${k}">${esc(m)}</span>`); });
+  return h;
+}
+function depth(line) {
+  const s = line.replace(/"(?:[^"\\]|\\.)*"/g, '');
+  return (s.match(/[[{]/g) || []).length - (s.match(/[\]}]/g) || []).length;
+}
+function span(lines, match) {
+  const m = [].concat(match);
+  if (typeof m[0] === 'number') return [m[0] - 1, m[1] - 1];
+  let a = Infinity, b = -1;
+  m.forEach((str) => {
+    const start = lines.findIndex((l) => l.includes(str));
+    if (start < 0) return;
+    let j = start, d = 0;
+    for (; j < lines.length - 1; j++) { d += depth(lines[j]); if (d <= 0) break; }
+    a = Math.min(a, start); b = Math.max(b, j);
+  });
+  return b < 0 ? null : [a, b];
+}
+
+function renderDoc(id) {
+  const d = LESSON.docs.find((x) => x.id === id), lines = d.text.split('\n');
+  spans = {};
+  LESSON.parts.forEach((p) => { spans[p.id] = span(lines, p.match); });
+  owners = lines.map((_, k) => LESSON.parts.filter((p) => spans[p.id] && spans[p.id][0] <= k && k <= spans[p.id][1])
+    .sort((x, y) => (spans[x.id][1] - spans[x.id][0]) - (spans[y.id][1] - spans[y.id][0])).map((p) => p.id));
+  code.innerHTML = `<div class="hd"><div class="tabs">${LESSON.docs.map((x) => `<span data-d="${x.id}">${x.tab}</span>`).join('')}</div><span>${d.head}</span></div>`
+    + lines.map((t) => `<div class="l" style="--i:${t.length - t.trimStart().length}">${hl(t.trimStart()) || ' '}</div>`).join('');
+  rows = [...code.querySelectorAll('.l')];
+  doc = id;
+}
+
+function renderStatic() {
+  kicker.textContent = LESSON.kicker;
+  title.textContent = LESSON.title;
+  analogy.innerHTML = `<span class="ico">${LESSON.analogy.icon}</span><div><b>${LESSON.analogy.anchor}</b> ${LESSON.analogy.text}</div>`;
+  legend.innerHTML = LESSON.parts.map((p) => `<span><i style="background:${col(p.colour)}"></i>${p.key}</span>`).join('');
+  parts.innerHTML = (LESSON.groups || [{}]).map((g) => (g.note ? `<div class="note">${g.note}</div>` : '') + (g.label ? `<div class="lane">${g.label}</div>` : '')
+    + LESSON.parts.filter((p) => p.group === g.id).map((p) => `<div class="part" id="p-${p.id}" style="--c:${col(p.colour)}">`
+      + `<div class="ic">${p.icon.startsWith('<') ? `<svg viewBox="0 0 36 36">${p.icon}</svg>` : p.icon}</div>`
+      + `<div><div class="t"><code>${p.key}</code>${p.name}</div><div class="m"></div></div></div>`).join('')).join('');
+  deeperSum.textContent = LESSON.deeper.summary;
+  deeper.innerHTML = LESSON.deeper.items.map((x) => `<li>${x}</li>`).join('');
+  stmt.textContent = LESSON.recall.statement;
+  hints.innerHTML = LESSON.recall.hints.map((x) => `<li>${x}</li>`).join('');
+  src.textContent = LESSON.source;
+}
+
+function wires() {
+  const svg = $('wires');
+  if (getComputedStyle(svg).display === 'none') return;
+  const box = anat.getBoundingClientRect(), sx = code.getBoundingClientRect().right - box.left - 2;
+  svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+  svg.innerHTML = STEPS[i].show.map((id) => {
+    const r = spans[id], p = $('p-' + id);
+    if (!r) return '';
+    const rr = rows[r[0]].getBoundingClientRect(), pr = p.getBoundingClientRect(), c = col(PART[id].colour);
+    const sy = rr.top - box.top + rr.height / 2, ex = pr.left - box.left - 1, ey = pr.top - box.top + pr.height / 2, m = (ex - sx) / 2;
+    return `<path class="flow" d="M${sx} ${sy}C${sx + m} ${sy},${ex - m} ${ey},${ex} ${ey}" stroke="${c}" opacity="${STEPS[i].show.length > 2 ? .6 : .95}"/>`
+      + `<circle cx="${sx}" cy="${sy}" r="4" fill="${c}"/><circle cx="${ex}" cy="${ey}" r="4" fill="${c}"/>`;
+  }).join('');
+}
+
+function go(n) {
+  i = Math.max(0, Math.min(STEPS.length - 1, n));
+  const s = STEPS[i], cc = col(PART[s.glow || s.show[0]].colour);
+  if (doc !== s.doc) renderDoc(s.doc);
+  rows.forEach((r, k) => {
+    const o = owners[k].find((id) => s.show.includes(id));
+    r.classList.toggle('on', !!o);
+    if (o) r.style.setProperty('--c', col(PART[o].colour));
+  });
+  code.querySelectorAll('.mk').forEach((e) => e.classList.toggle('on', MARKS[e.dataset.m] === s.mark));
+  const d = LESSON.docs.findIndex((x) => x.id === s.doc);
+  code.querySelectorAll('.tabs span').forEach((t, k) => t.className = k === d ? 'on' : k < d ? 'done' : '');
+  LESSON.parts.forEach((p) => {
+    const el = $('p-' + p.id);
+    el.classList.toggle('ghost', i < FIRST[p.id]);
+    el.classList.toggle('lit', s.show.includes(p.id));
+    el.classList.remove('glow');
+    if (p.id === s.glow) { void el.offsetWidth; el.classList.add('glow'); }
+    el.querySelector('.m').innerHTML = (s.meaning && s.meaning[p.id]) || p.meaning;
+  });
+  parts.querySelectorAll('.note').forEach((e) => e.classList.toggle('on', !!s.note));
+  cap.innerHTML = s.cap;
+  cap.style.setProperty('--cc', cc);
+  sub.innerHTML = s.sub || '';
+  dots.innerHTML = STEPS.map((_, k) => `<span class="${k === i ? 'on' : k < i ? 'done' : ''}" data-k="${k}"></span>`).join('');
+  count.textContent = `${i + 1} / ${STEPS.length}`;
+  prev.disabled = i === 0;
+  next.disabled = i === STEPS.length - 1;
+  location.hash = i + 1;
+  requestAnimationFrame(wires);
+}
+
+renderStatic();
+prev.onclick = () => go(i - 1);
+next.onclick = () => go(i + 1);
+dots.onclick = (e) => { if (e.target.dataset.k) go(+e.target.dataset.k); };
+code.onclick = (e) => { const t = e.target.closest('[data-d]'); if (t) go(STEPS.findIndex((s) => s.doc === t.dataset.d)); };
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+new ResizeObserver(() => requestAnimationFrame(wires)).observe(anat);
+go((+location.hash.slice(1) || 1) - 1);
+</script>
+</body>
+</html>

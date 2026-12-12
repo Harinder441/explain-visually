@@ -1,0 +1,10 @@
+{
+  "name": "explain-visually",
+  "version": "0.1.0",
+  "description": "Ask Claude to explain something visually and get a one-file lesson page, built from 17 visual forms (journey, comic, split race, walkthrough and more) and checked headless before you see it.",
+  "author": { "name": "Harinder", "url": "https://github.com/Harinder441" },
+  "homepage": "https://github.com/Harinder441/explain-visually",
+  "repository": "https://github.com/Harinder441/explain-visually",
+  "license": "MIT",
+  "keywords": ["learning", "visual", "explainer", "lesson", "html", "teaching"]
+}

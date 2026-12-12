@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>explain-visually · a Claude Code plugin</title>
+<meta name="description" content="17 visual lesson forms for Claude Code: ask it to explain something visually and get a one-file lesson page.">
+<style>
+:root{color-scheme:dark;--bg:#0f1115;--s1:#151922;--s2:#1b202b;--bd:#2a3142;--tx:#e8eaf0;--tx2:#b4bccd;--mu:#7f889c;--ac:#7aa2f7;--ok:#9ece6a;--amb:#e0af68}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em}
+.nav{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--bd);background:#11141b;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.logo{font-weight:700;display:flex;gap:8px;align-items:center}.logo i{width:22px;height:22px;border-radius:6px;background:conic-gradient(#7aa2f7,#bb9af7,#9ece6a,#e0af68,#7aa2f7)}
+.logo small{font-weight:400;color:var(--mu);font-size:12px}
+.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}.tabs button{background:none;border:1px solid transparent;border-radius:99px;padding:5px 12px;font-size:13.5px;color:var(--tx2)}
+.tabs button.on{border-color:var(--bd);background:var(--s2);color:var(--tx)}
+.gh{font-size:13.5px;color:var(--tx2);border:1px solid var(--bd);border-radius:99px;padding:5px 12px}
+.page{max-width:1240px;margin:0 auto;padding:32px 24px 70px}.hidden{display:none!important}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);font-weight:600}
+h1{font-size:30px;margin:8px 0 6px;letter-spacing:-.01em}.lede{color:var(--tx2);margin:0 0 22px;max-width:760px}
+.jobs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}
+.jobs button{font-size:13px;padding:5px 12px;border-radius:99px;border:1px solid var(--bd);background:none;color:var(--tx2)}
+.jobs button.on{background:var(--ac);border-color:var(--ac);color:#0b0d11;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{display:block;width:100%;padding:0;text-align:left;background:var(--s1);border:1px solid var(--bd);border-radius:16px;overflow:hidden;transition:transform .2s,border-color .2s}
+.card:hover,.card:focus-visible{transform:translateY(-3px);border-color:var(--c);outline:none}
+.thumb{aspect-ratio:16/10;background:#0b0d11 center top/cover no-repeat;border-bottom:1px solid var(--bd)}
+.meta{padding:14px 16px 16px}.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tn{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);font-weight:700}
+.job{font-style:normal;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#0b0d11;background:var(--c);padding:1px 8px;border-radius:99px;white-space:nowrap}
+.cn{font-size:16.5px;font-weight:650;margin:4px 0 6px;line-height:1.35}.use{color:var(--tx2);font-size:13.5px}.use b{color:var(--tx);font-weight:600}
+.foot{color:var(--mu);font-size:13px;margin-top:30px}
+.scrim{position:fixed;inset:0;background:rgb(5 6 9 / .72);z-index:40;display:flex;justify-content:flex-end}
+.drawer{width:min(640px,100%);height:100%;overflow:auto;background:#12151c;border-left:1px solid var(--bd);padding:20px}
+.drawer h2{margin:6px 0 4px;font-size:21px;line-height:1.3}.x{float:right;background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:3px 10px}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:99px;overflow:hidden}.seg button{background:none;border:0;padding:4px 12px;font-size:12.5px;color:var(--tx2)}.seg button.on{background:var(--s2);color:var(--tx)}
+.frame{margin:12px 0;border:1px solid var(--bd);border-radius:12px;background:#0b0d11;overflow:hidden;position:relative}
+.frame iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0;background:#0f1115}
+.frame.phone{width:250px;margin-left:auto;margin-right:auto}
+dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px 12px;font-size:13.5px;margin:14px 0}dt{color:var(--mu)}dd{margin:0;color:var(--tx2);overflow-wrap:anywhere}
+.btn{background:var(--s2);border:1px solid var(--bd);border-radius:9px;padding:6px 12px;font-size:13.5px;display:inline-block}.btn.go{background:var(--ac);border-color:var(--ac);color:#0b0d11;font-weight:600}
+.note{font-size:12.5px;color:var(--mu)}
+.flowsteps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.flowsteps button{background:none;border:1px solid var(--bd);border-radius:99px;padding:4px 11px;font-size:13px;color:var(--tx2)}
+.flowsteps button.on{border-color:var(--ac);color:var(--tx);background:rgb(122 162 247 / .12)}.flowsteps button.done{color:var(--ok)}
+.stage{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:22px;min-height:150px;font-size:16px;max-width:820px}
+.stage q{color:var(--tx);background:#232a38;border-radius:10px;padding:2px 8px}.lnk{color:var(--ac);font-weight:600}
+.lb{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;padding:1px 7px;border-radius:99px}.lb.r{background:rgb(158 206 106 / .16);color:var(--ok)}.lb.c{background:rgb(122 162 247 / .16);color:var(--ac)}.lb.u{background:rgb(224 175 104 / .16);color:var(--amb)}
+.nextbar{display:flex;justify-content:space-between;margin-top:14px;gap:8px;max-width:820px}
+.cmd{display:flex;gap:8px;align-items:stretch;margin:6px 0 14px;max-width:820px}.cmd pre{flex:1;min-width:0;margin:0;background:#0b0d11;border:1px solid var(--bd);border-radius:9px;padding:10px 12px;overflow-x:auto;user-select:all}
+.box{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:14px 18px;max-width:820px;margin-top:18px}.box h3{margin:0 0 8px;font-size:15px}.box ul{margin:0;padding-left:18px;color:var(--tx2);font-size:14px}.box li{margin:4px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#232a38;border:1px solid var(--bd);border-radius:10px;padding:8px 14px;font-size:13px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+@media (max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.nav{padding:10px 14px}.tabs{margin-left:0}.gh{display:none}.page{padding:20px 14px 60px}h1{font-size:24px}.grid{grid-template-columns:1fr}.stage{padding:16px;font-size:15px}}
+</style></head><body>
+<nav class="nav"><a class="logo" href="#"><i></i>explain-visually <small>Claude Code plugin · MIT</small></a>
+<div class="tabs" id="tabs"><button class="on" data-t="gallery">Gallery</button><button data-t="how">How it works</button><button data-t="install">Install</button></div>
+<a class="gh" href="https://github.com/Harinder441/explain-visually" target="_blank" rel="noopener">GitHub ↗</a></nav>
+
+<main class="page" id="p-gallery">
+<div class="kicker">17 visual forms · each one a finished lesson</div>
+<h1>Pick the picture by the job your head has to do</h1>
+<p class="lede">Ask Claude "explain X visually". It picks one of these forms, copies it and swaps in your facts. Click a form to preview it.</p>
+<div class="jobs" id="jobs"><button class="on" data-j="">All 17</button><button data-j="Follow it">Follow it · 3</button><button data-j="Look inside">Look inside · 2</button><button data-j="See the whole">See the whole · 3</button><button data-j="Compare">Compare · 2</button><button data-j="Feel it">Feel it · 3</button><button data-j="Fix my model">Fix my model · 1</button><button data-j="Choose">Choose · 1</button><button data-j="Prove it">Prove it · 1</button><button data-j="Remember">Remember · 1</button></div>
+<div class="grid" id="grid"><button class="card" data-id="comic" data-job="Follow it" style="--c:#7aa2f7">
+<div class="thumb" style="background-image:url('thumbs/comic.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Comic</span><i class="job">Follow it</i></div>
+<div class="cn">CORS: the browser is the bouncer, not your server</div><div class="use"><b>Use for</b> a protocol or a common belief told as a comic strip, with characters who talk</div></div></button>
+<button class="card" data-id="journey" data-job="Follow it" style="--c:#7aa2f7">
+<div class="thumb" style="background-image:url('thumbs/journey.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Journey</span><i class="job">Follow it</i></div>
+<div class="cn">One email, from Send to the inbox, station by station</div><div class="use"><b>Use for</b> one thing travelling through several systems, and what it carries at each stop</div></div></button>
+<button class="card" data-id="sequence" data-job="Follow it" style="--c:#7aa2f7">
+<div class="thumb" style="background-image:url('thumbs/sequence.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Sequence</span><i class="job">Follow it</i></div>
+<div class="cn">OAuth 2.0 authorization code flow with PKCE, as an MCP client logs in</div><div class="use"><b>Use for</b> parties talking over time (a protocol or handshake), and who knows which secret after each message</div></div></button>
+<button class="card" data-id="exploded" data-job="Look inside" style="--c:#bb9af7">
+<div class="thumb" style="background-image:url('thumbs/exploded.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Exploded view</span><i class="job">Look inside</i></div>
+<div class="cn">One Claude tool-use round trip, the real JSON part by part</div><div class="use"><b>Use for</b> what one thing (a payload, a file, a config, a message) is made of, part by part</div></div></button>
+<button class="card" data-id="zoom" data-job="Look inside" style="--c:#bb9af7">
+<div class="thumb" style="background-image:url('thumbs/zoom.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Zoom</span><i class="job">Look inside</i></div>
+<div class="cn">Opening https://example.com: one arrow, then DNS, TCP, TLS and HTTP, then each one's own messages</div><div class="use"><b>Use for</b> something that looks like one thing from outside but is layers inside; dive in one level at a time</div></div></button>
+<button class="card" data-id="pm-review" data-job="See the whole" style="--c:#7dcfff">
+<div class="thumb" style="background-image:url('thumbs/pm-review.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">PM review</span><i class="job">See the whole</i></div>
+<div class="cn">Pantry Pal: the cooking app's ask-anything assistant, what it answers and the buttons it shows</div><div class="use"><b>Use for</b> showing a PM everything a feature can do, screenshot by screenshot, plus what it can't do and what is open before launch</div></div></button>
+<button class="card" data-id="map" data-job="See the whole" style="--c:#7dcfff">
+<div class="thumb" style="background-image:url('thumbs/map.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Territory map</span><i class="job">See the whole</i></div>
+<div class="cn">Where each part of a Shopify app runs: merchant's browser, buyer's browser, Shopify's servers, your server</div><div class="use"><b>Use for</b> many parts of a system, and where each one lives (who runs it, what it can and can't do)</div></div></button>
+<button class="card" data-id="walkthrough" data-job="See the whole" style="--c:#7dcfff">
+<div class="thumb" style="background-image:url('thumbs/walkthrough.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Walkthrough</span><i class="job">See the whole</i></div>
+<div class="cn">What npm install does, stage by stage: one made-up project (weather-cli) from package.json to package-lock.json, checked against the npm docs</div><div class="use"><b>Use for</b> a whole system or codebase in one scroll: each section answers one question with one small visual, and one real example runs through all of them</div></div></button>
+<button class="card" data-id="split" data-job="Compare" style="--c:#e0af68">
+<div class="thumb" style="background-image:url('thumbs/split.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Split race</span><i class="job">Compare</i></div>
+<div class="cn">Three API calls: await one by one vs Promise.all, plus a dependency and a failure</div><div class="use"><b>Use for</b> two approaches to the same job on one stage and one clock, so the difference is visible</div></div></button>
+<button class="card" data-id="transform" data-job="Compare" style="--c:#e0af68">
+<div class="thumb" style="background-image:url('thumbs/transform.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Transform</span><i class="job">Compare</i></div>
+<div class="cn">git merge vs git rebase: the same commits, a fork or a straight line</div><div class="use"><b>Use for</b> watch one structure change shape under two different operations (same result, different shape)</div></div></button>
+<button class="card" data-id="pile-up" data-job="Feel it" style="--c:#9ece6a">
+<div class="thumb" style="background-image:url('thumbs/pile-up.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Pile-up</span><i class="job">Feel it</i></div>
+<div class="cn">Why each chat turn re-sends everything, and what prompt caching saves</div><div class="use"><b>Use for</b> something that grows every turn and what that growth costs</div></div></button>
+<button class="card" data-id="playable" data-job="Feel it" style="--c:#9ece6a">
+<div class="thumb" style="background-image:url('thumbs/playable.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Playable</span><i class="job">Feel it</i></div>
+<div class="cn">Why an LED on a 3.3 V ESP32 pin needs a resistor</div><div class="use"><b>Use for</b> a rule or formula you understand best by turning a knob and watching the effect</div></div></button>
+<button class="card" data-id="scale" data-job="Feel it" style="--c:#9ece6a">
+<div class="thumb" style="background-image:url('thumbs/scale.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Scale</span><i class="job">Feel it</i></div>
+<div class="cn">Latency numbers, if 1 ns were 1 second</div><div class="use"><b>Use for</b> numbers too far apart to feel, rescaled to human size rung by rung</div></div></button>
+<button class="card" data-id="myth-flip" data-job="Fix my model" style="--c:#f7768e">
+<div class="thumb" style="background-image:url('thumbs/myth-flip.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Myth flip</span><i class="job">Fix my model</i></div>
+<div class="cn">5 JWT myths, flipped</div><div class="use"><b>Use for</b> a belief you probably hold that is wrong, flipped to the right one against a real specimen</div></div></button>
+<button class="card" data-id="decision" data-job="Choose" style="--c:#ff9ecd">
+<div class="thumb" style="background-image:url('thumbs/decision.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Decision tree</span><i class="job">Choose</i></div>
+<div class="cn">I want to undo something in git</div><div class="use"><b>Use for</b> picking the right move by answering 2–4 questions</div></div></button>
+<button class="card" data-id="picture-proof" data-job="Prove it" style="--c:#c0caf5">
+<div class="thumb" style="background-image:url('thumbs/picture-proof.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Picture proof</span><i class="job">Prove it</i></div>
+<div class="cn">Why 1 + 2 + … + n = n(n+1)/2</div><div class="use"><b>Use for</b> a maths fact that has a shape behind it</div></div></button>
+<button class="card" data-id="recall" data-job="Remember" style="--c:#e0af68">
+<div class="thumb" style="background-image:url('thumbs/recall.jpg')"></div>
+<div class="meta"><div class="row"><span class="tn">Recall sheet</span><i class="job">Remember</i></div>
+<div class="cn">PKCE in 5 cards</div><div class="use"><b>Use for</b> the take-away of any lesson as exact statements + hints, to test yourself</div></div></button></div>
+<div class="foot">Every lesson here is a sample on a public topic; the PM review is about a made-up app. Generated by learn/build.mjs from the &lt;meta name="lesson:*"&gt; tags.</div>
+</main>
+
+<main class="page hidden" id="p-how">
+<div class="kicker">One lesson, start to finish</div>
+<h1>"Why is Promise.all faster?"</h1>
+<p class="lede">What the plugin does when you ask, in six steps. Your lessons stay on your machine.</p>
+<div class="flowsteps" id="fsteps"></div>
+<div class="stage" id="stage"></div>
+<div class="nextbar"><button class="btn" id="fback">← Back</button><button class="btn go" id="fnext">Next →</button></div>
+</main>
+
+<main class="page hidden" id="p-install">
+<div class="kicker">Install</div>
+<h1>Two lines in Claude Code</h1>
+<p class="lede">Needs Claude Code and Node 20+. The checker uses Playwright's Chromium; it prints the one install line if it is missing.</p>
+<div class="note">1. Add the marketplace</div><div class="cmd"><pre>/plugin marketplace add Harinder441/explain-visually</pre><button class="btn" data-c="0">Copy</button></div><div class="note">2. Install the plugin</div><div class="cmd"><pre>/plugin install explain-visually@explain-visually</pre><button class="btn" data-c="1">Copy</button></div><div class="note">3. Then ask</div><div class="cmd"><pre>explain visually how DNS finds example.com</pre><button class="btn" data-c="2">Copy</button></div>
+<div class="box"><h3>What lands in your setup</h3><ul>
+<li><code>skills/explain-visually/SKILL.md</code>: picks the form by job and writes the lesson the house way (key line first, a real example, a recall card).</li>
+<li><code>learn/templates/*.html</code>: 17 self-contained forms, no CDN.</li>
+<li><code>learn/check.mjs</code>: renders a page at 1440 and 390 px; fails on page errors, a blank page or phone overflow.</li>
+<li><code>learn/build.mjs</code>: rebuilds this gallery when you add your own form.</li></ul></div>
+</main>
+
+<div class="scrim hidden" id="scrim"><div class="drawer" id="drawer" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const ITEMS=[{"id":"comic","file":"comic.html","form":"Comic","job":"Follow it","use":"a protocol or a common belief told as a comic strip, with characters who talk","concept":"CORS: the browser is the bouncer, not your server","edit":"LESSON.panels, one per step: caption (yellow box), point (line under the strip), cast [{who: page|server|person|bouncer, label, x 40-320, mood: happy|sad|neutral|cross|stop, color?}], bubbles [{from: a who or label, text (\\n = new line), kind?: say|code|header|error}], props? [{kind: envelope|stamp, x, text?, color?, blocked?}]. LESSON.chain = chips shown on the last step. Also title, analogy, legend, deeper, recall, source.","c":"#7aa2f7"},{"id":"journey","file":"journey.html","form":"Journey","job":"Follow it","use":"one thing travelling through several systems, and what it carries at each stop","concept":"One email, from Send to the inbox, station by station","edit":"LESSON.owners (name + kit colour), LESSON.stations in line order (id, name, owner, sub; perRow = stations per desktop row), LESSON.steps (at = station id, cap, sub, bag {title, carrier, rows [{op + ~ - or none, key, val, note}]}, loop = label to ride the dashed loop back from the previous station)","c":"#7aa2f7"},{"id":"sequence","file":"sequence.html","form":"Sequence","job":"Follow it","use":"parties talking over time (a protocol or handshake), and who knows which secret after each message","concept":"OAuth 2.0 authorization code flow with PKCE, as an MCP client logs in","edit":"LESSON.parties (id, name, short, sub, color, enter step, knows at start), LESSON.secrets (name, short, color), LESSON.channels (label, color, dash), LESSON.steps: msgs [{from, to, label, short (phone), channel, fail, note}] (from = to draws an action inside one party), knows [{party, add, strike}], star, review, cap, sub. Write {secretId} or {secretId|text} in any label or caption to colour it.","c":"#7aa2f7"},{"id":"exploded","file":"exploded.html","form":"Exploded view","job":"Look inside","use":"what one thing (a payload, a file, a config, a message) is made of, part by part","concept":"One Claude tool-use round trip, the real JSON part by part","edit":"LESSON.docs (tab, head, text = the real artefact), LESSON.parts (key, name, meaning, colour, icon = SVG paths or an emoji, group, match = a string, several strings or [from,to] line numbers; a matched line that opens a bracket extends to its close), LESSON.steps (doc, show, glow, cap, sub; optional mark = text to outline everywhere, note = light the group note, meaning = per-part text override). No JS changes.","c":"#bb9af7"},{"id":"zoom","file":"zoom.html","form":"Zoom","job":"Look inside","use":"something that looks like one thing from outside but is layers inside; dive in one level at a time","concept":"Opening https://example.com: one arrow, then DNS, TCP, TLS and HTTP, then each one's own messages","edit":"LESSON.actors (the two ends and other parties), LESSON.levels (tree: root has ends + one kid drawn as the arrow; that kid's kids are the layer boxes with name, sub, ms, note; each box's inside is msgs [{from,to,label,short,note}, no to = an event row] or cards [{from,to,title,short,rows:[[key,value]]}]), LESSON.steps ({path:[ids from the root], upto: how many msgs/cards to show, peek: arrow split by time, cap, sub}). Breadcrumb, boxes, insides, timing bars and legend are drawn from that.","c":"#bb9af7"},{"id":"pm-review","file":"pm-review.html","form":"PM review","job":"See the whole","use":"showing a PM everything a feature can do, screenshot by screenshot, plus what it can't do and what is open before launch","concept":"Pantry Pal: the cooking app's ask-anything assistant, what it answers and the buttons it shows","edit":"LESSON only: title, kicker, analogy, chips, verdict {status go|wait|no, label, headline, sub, stats [{n, label, area?}], mustSee}, areas (id → name + colour), labels (evidence badges), sections [{id, area, title, sub, caps [{title, shot = screenshots/\u003cfile>.jpg, ask, did, kind, buttons [{label, does}], time, label, note}]}], scenarios {title, sub, rows [{kind, example, who, get, shot?}]}, cant {title, sub, rows [{what, why, instead, label}]}, open {title, sub, rows [{item, who, blocks}]}, engineers (footer lines), source. A missing screenshot draws a mock chat from ask + buttons.","c":"#7dcfff"},{"id":"map","file":"map.html","form":"Territory map","job":"See the whole","use":"many parts of a system, and where each one lives (who runs it, what it can and can't do)","concept":"Where each part of a Shopify app runs: merchant's browser, buyer's browser, Shopify's servers, your server","edit":"LESSON.lands (id, name, colour, wide and narrow box x/y/w/h; the blob is drawn from the box), LESSON.pins (id, n, land, name, how, writtenIn, cant, talksTo; placed automatically inside their land), LESSON.steps (show = lands whose pins are visible, focusLand, pin = card to open, path = pin ids for the dashed route, cap, sub). Captions may colour words with b class c-blue / c-purple / c-amber / c-green.","c":"#7dcfff"},{"id":"walkthrough","file":"walkthrough.html","form":"Walkthrough","job":"See the whole","use":"a whole system or codebase in one scroll: each section answers one question with one small visual, and one real example runs through all of them","concept":"What npm install does, stage by stage: one made-up project (weather-cli) from package.json to package-lock.json, checked against the npm docs","edit":"LESSON only: title, kicker, analogy, key (the one line that prevents the biggest misread), kinds (colour legend), labels (claim badges), sections [{nav, q = the question as heading, label, lead, block {type, …}, after = the takeaway line, details (HTML, collapsed), source}], recall {statement, hints}, source. Block types: flow, branch, funnel, table, io, tiles, chain, calc, split, picker, scenario, folders, compare, ladder, cards, stats, bars, code (fields in the comment above each section's block and in BLOCKS). Write {kind|text} to colour text by a kinds key.","c":"#7dcfff"},{"id":"split","file":"split.html","form":"Split race","job":"Compare","use":"two approaches to the same job on one stage and one clock, so the difference is visible","concept":"Three API calls: await one by one vs Promise.all, plus a dependency and a failure","edit":"LESSON.axis {max, unit, ticks}; LESSON.sides [{id, name, code lines, bars [{label, start, dur, kind work|wait|fail}], onFail stop|wait}]; LESSON.steps [{focus A|B|null, override {side, name, code, bars, onFail}, cap, sub}]; legend, labels, keywords, deeper, recall, src. Code lines that contain a bar label light up while that bar runs; totals, flags and chips are computed.","c":"#e0af68"},{"id":"transform","file":"transform.html","form":"Transform","job":"Compare","use":"watch one structure change shape under two different operations (same result, different shape)","concept":"git merge vs git rebase: the same commits, a fork or a straight line","edit":"LESSON.nodes (id, label, colour kind, home x/y in grid units), LESSON.steps (nodes: id to {x,y,ghost,from,label} overrides, edges [a,b], labels [{text, at, kind head or branch}], term lines ($ = command, > = highlight), glow, cap, sub; or panels: [{title, sub, nodes, edges, labels, glow}] for a side-by-side step), LESSON.legend, deeper, recall, src","c":"#e0af68"},{"id":"pile-up","file":"pile-up.html","form":"Pile-up","job":"Feel it","use":"something that grows every turn and what that growth costs","concept":"Why each chat turn re-sends everything, and what prompt caching saves","edit":"LESSON.kinds (layer name, colour, legend), LESSON.prefix (layers re-sent every turn), LESSON.turns (you/claude tokens per turn; tower k = prefix + earlier turns + this message), LESSON.price (write/read multipliers, minCache), LESSON.steps (cap, sub, upto = last turn shown, cache: none|hit|miss, reply), panel, code, deeper, recall, source. {name} placeholders in text are computed (in1…, inLast, prefix, noCache, withCache, allMiss, savedPct), so never type totals","c":"#9ece6a"},{"id":"playable","file":"playable.html","form":"Playable","job":"Feel it","use":"a rule or formula you understand best by turning a knob and watching the effect","concept":"Why an LED on a 3.3 V ESP32 pin needs a resistor","edit":"LESSON: supply, knob (label, unit, stops, presets), toggle (name, vf, glow), current() model, limit, gaugeMax, zones, noLimit, steps ({cap, sub, set:{r, led}, show:[water|drop|rest]}), legend, analogy, deeper, recall, source. Picture shapes: the circuit and water groups in svg#scene; paint() moves them from the model output.","c":"#9ece6a"},{"id":"scale","file":"scale.html","form":"Scale","job":"Feel it","use":"numbers too far apart to feel, rescaled to human size rung by rung","concept":"Latency numbers, if 1 ns were 1 second","edit":"LESSON.rows (label, feel, ico, kind, v = [value] or [low, high] in the real unit), LESSON.kinds (name + colour), LESSON.factor and LESSON.units (real and human [threshold, divisor, unit] lists), LESSON.axis (log10 of the left and right edges), LESSON.modes (toggle labels), LESSON.steps (row lit + cap + sub; all:true = last), LESSON.sowhat, deeper, recall, source","c":"#9ece6a"},{"id":"myth-flip","file":"myth-flip.html","form":"Myth flip","job":"Fix my model","use":"a belief you probably hold that is wrong, flipped to the right one against a real specimen","concept":"5 JWT myths, flipped","edit":"LESSON.specimen (the real thing: parts with raw text, name, colour, decoded lines with ids), LESSON.myths (think, actually, lit = parts to light + line notes + part tags, note/sub = captions after the flip, pic = list of arrow / timeline / chain, tags = chips starting with ✓ or ✗), LESSON.legend, analogy, deeper, recall, source. Two steps per myth plus one summary step, all derived.","c":"#f7768e"},{"id":"decision","file":"decision.html","form":"Decision tree","job":"Choose","use":"picking the right move by answering 2–4 questions","concept":"I want to undo something in git","edit":"LESSON.tree: question nodes {q, options:[{label, next}]} and leaves {move, note, risk}; it lays itself out. LESSON.risks: risk id to legend name + colour. LESSON.steps: {story, path: answer labels from the root, cap, sub}; path [] = first question only, null = whole map. Plus analogy, deeper, recall, source.","c":"#ff9ecd"},{"id":"picture-proof","file":"picture-proof.html","form":"Picture proof","job":"Prove it","use":"a maths fact that has a shape behind it","concept":"Why 1 + 2 + … + n = n(n+1)/2","edit":"LESSON.cells(n, step) returns the grid cells {id, x, y, kind, label, ghost} per step (same id = the cell slides), LESSON.frame(n, step) the dashed outline + side labels, LESSON.equation(n, step) the equation panel HTML; LESSON.kinds = colour + legend per kind; LESSON.steps = cap + sub (+ optional n); LESSON.slider = n range on the last step","c":"#c0caf5"},{"id":"recall","file":"recall.html","form":"Recall sheet","job":"Remember","use":"the take-away of any lesson as exact statements + hints, to test yourself","concept":"PKCE in 5 cards","edit":"LESSON.cards: one step per card (kind, name, ask = the step caption, statement, 3-5 hints; write {v|text} to colour text by a LESSON.legend key); LESSON.title, analogy, legend, deeper, source","c":"#e0af68"}];
+const FLOW=[["You ask","In Claude Code: <q>explain visually why Promise.all is faster than awaiting one by one<\/q>. The skill matches on \"explain visually\"."],["Facts first","Claude reads the real code or docs before drawing anything, and labels each claim: <i class=\"lb r\">reproduced<\/i> <i class=\"lb c\">code-inferred<\/i> <i class=\"lb u\">unverified<\/i>."],["Pick the form","The question is \"X vs Y\", so the job is <b>Compare<\/b>. Two forms do that job; for two ways of doing the same work on one clock it picks <b>Split race<\/b>."],["Copy, edit LESSON","It copies <code>learn/templates/split.html<\/code> next to your project and rewrites only <code>const LESSON = {…}<\/code>. The drawing code stays as it is."],["Check","<code>node learn/check.mjs &lt;page&gt; --shots shots/<\/code> renders it at 1440 and 390 px and in a sandboxed frame. It must print <code>ok<\/code>: no page errors, not blank, no phone overflow."],["The lesson","You get one self-contained HTML file, a stepper and a recall card at the end. <a class=\"lnk\" href=\"templates/split.html\" target=\"_blank\" rel=\"noopener\">Open the Split race lesson ↗<\/a>"]];
+const CMDS=[["Add the marketplace","/plugin marketplace add Harinder441/explain-visually"],["Install the plugin","/plugin install explain-visually@explain-visually"],["Then ask","explain visually how DNS finds example.com"]];
+const $=(s)=>document.querySelector(s);
+const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
+function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy is blocked here; select the line instead'))}catch(e){toast('Copy is blocked here; select the line instead')}}
+function tab(t){document.querySelectorAll('#tabs button').forEach((b)=>b.classList.toggle('on',b.dataset.t===t));['gallery','how','install'].forEach((p)=>$('#p-'+p).classList.toggle('hidden',p!==t));scrollTo(0,0)}
+$('#tabs').onclick=(e)=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)};
+$('#jobs').onclick=(e)=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#jobs button').forEach((x)=>x.classList.toggle('on',x===b));
+document.querySelectorAll('.card').forEach((c)=>c.style.display=!b.dataset.j||c.dataset.job===b.dataset.j?'':'none')};
+let cur=null,width='desk';
+function frame(){const f=$('#frame');if(!f)return;const [w,h]=width==='desk'?[1440,900]:[390,844];const box=f.clientWidth;const k=box/w;f.style.height=Math.round(h*k)+'px';const i=f.querySelector('iframe');i.style.width=w+'px';i.style.height=h+'px';i.style.transform='scale('+k+')'}
+function drawForm(){const f=cur;
+$('#drawer').innerHTML='<button class="x" id="dx">Close ✕</button><span class="tn" style="--c:'+f.c+'">'+esc(f.form)+' · '+esc(f.job)+'</span><h2>'+esc(f.concept)+'</h2>'+
+'<div class="row" style="margin-top:10px"><span class="note">Live preview at</span><div class="seg" id="wseg"><button data-w="desk" class="'+(width==='desk'?'on':'')+'">1440</button><button data-w="phone" class="'+(width==='phone'?'on':'')+'">390</button></div></div>'+
+'<div class="frame '+width+'" id="frame"><iframe title="'+esc(f.form)+' preview" src="templates/'+encodeURIComponent(f.file)+'" loading="lazy"></iframe></div>'+
+'<dl><dt>Use for</dt><dd>'+esc(f.use)+'</dd><dt>You edit</dt><dd><code>'+esc(f.edit)+'</code></dd><dt>Ask it</dt><dd>"explain visually '+esc(f.concept.split(':')[0].toLowerCase())+'"</dd><dt>File</dt><dd><code>learn/templates/'+esc(f.file)+'</code></dd></dl>'+
+'<div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><a class="btn go" href="templates/'+encodeURIComponent(f.file)+'" target="_blank" rel="noopener">Open the lesson ↗</a><button class="btn" id="dcopy">Copy the prompt</button></div>';
+$('#dx').onclick=closeForm;$('#dcopy').onclick=()=>copy('explain visually '+f.concept);
+$('#wseg').onclick=(e)=>{const b=e.target.closest('button');if(b){width=b.dataset.w;drawForm()}};frame()}
+function openForm(id){cur=ITEMS.find((f)=>f.id===id);width='desk';$('#scrim').classList.remove('hidden');drawForm();$('#dx').focus()}
+function closeForm(){$('#scrim').classList.add('hidden');$('#drawer').innerHTML=''}
+$('#grid').onclick=(e)=>{const b=e.target.closest('.card');if(b)openForm(b.dataset.id)};
+$('#scrim').onclick=(e)=>{if(e.target.id==='scrim')closeForm()};
+addEventListener('keydown',(e)=>{if(e.key==='Escape'&&!$('#scrim').classList.contains('hidden'))closeForm()});
+addEventListener('resize',frame);
+let fs=0;
+function drawFlow(){$('#fsteps').innerHTML=FLOW.map(([t],i)=>'<button data-f="'+i+'" class="'+(i===fs?'on':i<fs?'done':'')+'">'+(i<fs?'✓ ':'')+(i+1)+'. '+t+'</button>').join('');
+$('#stage').innerHTML=FLOW[fs][1];$('#fback').disabled=fs===0;$('#fnext').textContent=fs===FLOW.length-1?'Start over ↺':'Next →'}
+$('#fsteps').onclick=(e)=>{const b=e.target.closest('button');if(b){fs=+b.dataset.f;drawFlow()}};
+$('#fback').onclick=()=>{if(fs>0){fs--;drawFlow()}};
+$('#fnext').onclick=()=>{fs=fs===FLOW.length-1?0:fs+1;drawFlow()};
+document.querySelector('#p-install').onclick=(e)=>{const b=e.target.closest('[data-c]');if(b)copy(CMDS[+b.dataset.c][1])};
+drawFlow();
+</script></body></html>

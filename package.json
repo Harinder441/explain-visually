@@ -1,0 +1,17 @@
+{
+  "name": "explain-visually",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Visual lesson templates and a headless checker for the explain-visually Claude Code skill",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "check": "node learn/check.mjs",
+    "build": "node learn/build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}

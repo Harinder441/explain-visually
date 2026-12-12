@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recall sheet · PKCE in 5 cards</title>
+<meta name="lesson:form" content="Recall sheet">
+<meta name="lesson:job" content="Remember">
+<meta name="lesson:use-for" content="the take-away of any lesson as exact statements + hints, to test yourself">
+<meta name="lesson:concept" content="PKCE in 5 cards">
+<meta name="lesson:edit" content="LESSON.cards: one step per card (kind, name, ask = the step caption, statement, 3-5 hints; write {v|text} to colour text by a LESSON.legend key); LESSON.title, analogy, legend, deeper, source">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1115;--bg2:#0b0d11;--s1:#151922;--s2:#1b2030;--s3:#222839;--bd:#2a3142;--bd2:#353d52;
+  --tx:#e8eaf0;--tx2:#b4bccd;--mu:#7f889c;
+  --blue:#7aa2f7;--purple:#bb9af7;--green:#9ece6a;--amber:#e0af68;--red:#f7768e;--cyan:#7dcfff;--pink:#ff9ecd;
+  --amber-bg:#2c2416;
+  --r:14px;--r2:10px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --rule:rgba(122,162,247,.11);--margin:rgba(224,175,104,.6);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+code,.mono{font-family:var(--mono);font-size:.88em}
+button{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--blue)}
+button.primary{background:var(--blue);color:#0b0d11;border-color:var(--blue);font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+
+.page{max-width:1180px;margin:0 auto;padding:28px 28px 120px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
+h1.title{font-size:30px;line-height:1.2;margin:6px 0 6px;letter-spacing:-.01em}
+.analogy{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,var(--amber-bg),transparent);border:1px solid #4a3c22;border-radius:var(--r);padding:12px 16px;margin:0 0 20px;color:var(--tx2)}
+.analogy .ico{font-size:26px}
+.analogy b{color:var(--amber)}
+.stage{position:relative;background:var(--bg2);border:1px solid var(--bd);border-radius:18px;padding:22px;overflow:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.caption{font-size:19px;line-height:1.45;font-weight:600;margin:18px 0 4px;min-height:2.9em}
+.caption-sub{color:var(--tx2);margin:0 0 6px}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(158,206,106,.6)}100%{box-shadow:0 0 0 12px rgba(158,206,106,0)}}
+.glow{animation:glow 1.1s ease-out 2}
+.stepper{position:fixed;left:0;right:0;bottom:0;background:rgba(11,13,17,.92);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:10px 18px;display:flex;gap:12px;align-items:center;justify-content:center;z-index:20}
+.stepper .dots{display:flex;gap:6px}
+.stepper .dots span{width:9px;height:9px;border-radius:50%;background:var(--bd2);cursor:pointer;transition:all .2s}
+.stepper .dots span.on{background:var(--blue);width:22px;border-radius:5px}
+.stepper .dots span.done{background:#3d5594}
+.stepper .count{color:var(--mu);font-size:12.5px;min-width:70px;text-align:center}
+details.deeper{border:1px solid var(--bd);border-radius:var(--r2);background:var(--s1);margin:10px 0}
+details.deeper>summary{cursor:pointer;padding:9px 12px;color:var(--tx2);list-style:none;font-size:14px}
+details.deeper>summary::before{content:"＋ ";color:var(--blue)}
+details.deeper[open]>summary::before{content:"－ "}
+details.deeper>div{padding:2px 14px 12px;color:var(--tx2)}
+details.deeper ul{margin:0;padding-left:18px}
+details.deeper li{margin:4px 0}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.top button{padding:5px 12px;font-size:13px;color:var(--tx2)}
+.sheet{display:flex;gap:12px}
+.card{position:relative;min-width:0;flex:0 1 118px;cursor:pointer;border:1px solid #262d3d;border-radius:14px;padding:13px 18px 13px 58px;line-height:26px;
+ background:
+  linear-gradient(90deg,transparent 0 42px,var(--margin) 42px 43.5px,transparent 43.5px 46px,rgba(224,175,104,.25) 46px 47px,transparent 47px),
+  repeating-linear-gradient(180deg,transparent 0 25px,var(--rule) 25px 26px) 0 14px/100% 26px,
+  linear-gradient(180deg,#141823,#11141c);
+ transition:flex-grow .35s ease,opacity .3s,border-color .3s,box-shadow .3s}
+.card.on{flex-grow:1;border-color:var(--blue);box-shadow:0 0 0 3px rgba(122,162,247,.22),0 10px 30px rgba(122,162,247,.14)}
+.card.dim{opacity:.45;padding:13px 14px;background:repeating-linear-gradient(180deg,transparent 0 25px,var(--rule) 25px 26px) 0 14px/100% 26px,linear-gradient(180deg,#141823,#11141c)}
+.card.dim:hover{opacity:.8}
+.card.dim :is(.stmt,.lab,.hints){display:none}
+.card.dim .hd b{display:block;font-size:14.5px}
+.card.dim .hd .n{display:none}
+.card .no{position:absolute;left:0;width:42px;top:13px;text-align:center;font:italic 600 21px/26px var(--serif);color:var(--amber)}
+.card.dim .no{position:static;display:block;width:auto;text-align:left}
+.hd{font:14.5px/26px var(--serif);color:var(--tx2)}
+.hd b{font-weight:700;color:var(--tx);font-variant:small-caps;letter-spacing:.02em;font-size:16px}
+.stmt{font:17.5px/26px var(--serif);margin:6px 0 13px}
+.stmt.it{font-style:italic}
+.stmt.disp{text-align:center;font-size:19px;font-variant:small-caps;padding:13px 0;white-space:nowrap}
+.stmt.disp small{display:block;font-size:14px;font-variant:normal;color:var(--mu);white-space:normal}
+.m{font:500 13.5px/1 var(--mono);font-style:normal;font-variant:normal}
+.lab{font:italic 15px/26px var(--serif);color:var(--mu);display:flex;justify-content:space-between;align-items:center}
+.lab .cnt{font:600 11px/1 var(--mono);font-style:normal;border:1px solid var(--bd2);border-radius:99px;padding:4px 8px}
+.lab .cnt.full{color:var(--green);border-color:rgba(158,206,106,.5)}
+.hints{list-style:none;margin:0;padding:0;counter-reset:h}
+.hints li{counter-increment:h;position:relative;padding-left:24px;font:16px/26px var(--serif);color:var(--tx);transition:filter .35s,opacity .35s}
+.hints li::before{content:counter(h) ".";position:absolute;left:0;font:italic 600 15px/26px var(--serif);color:var(--amber)}
+.hints li.hid{filter:blur(5px);opacity:.5;user-select:none}
+.proof .hints li:last-child::after{content:"∎";float:right;margin-left:8px}
+@keyframes reveal{0%{background:rgba(224,175,104,.22)}100%{background:transparent}}
+.hints li.just{animation:reveal .7s ease-out}
+.src{color:var(--mu);font-size:12px;margin-top:18px}
+
+@media (max-width:1100px){.card{flex-basis:60px}.card.dim .hd{display:none}}
+@media (max-width:760px){
+  .page{padding:16px 14px 110px}
+  h1.title{font-size:23px}
+  .caption{font-size:17px}
+  .stage{padding:12px;border-radius:14px}
+  .analogy{padding:10px 12px;font-size:14px}
+  .card.dim{display:none}
+  .stmt{font-size:16.5px}
+  .stmt.disp{font-size:15px}
+  .card{padding-left:48px;background:
+   linear-gradient(90deg,transparent 0 34px,var(--margin) 34px 35.5px,transparent 35.5px 38px,rgba(224,175,104,.25) 38px 39px,transparent 39px),
+   repeating-linear-gradient(180deg,transparent 0 25px,var(--rule) 25px 26px) 0 14px/100% 26px,
+   linear-gradient(180deg,#141823,#11141c)}
+  .card .no{width:34px}
+  .stepper{gap:8px;padding:10px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker" id="kicker"></div>
+  <h1 class="title" id="title"></h1>
+  <div class="analogy"><span class="ico" id="ico"></span><div id="analogy"></div></div>
+  <div class="stage">
+    <div class="top"><div class="legend" id="legend"></div><button id="all"></button></div>
+    <div class="sheet" id="sheet"></div>
+  </div>
+  <div class="caption" id="cap"></div>
+  <div class="caption-sub" id="sub"></div>
+  <details class="deeper"><summary id="dsum"></summary><div><ul id="deeper"></ul></div></details>
+  <p class="src" id="src"></p>
+</div>
+<div class="stepper">
+  <button id="back">← Back</button>
+  <div class="dots" id="dots"></div>
+  <span class="count" id="count"></span>
+  <button class="primary" id="next">Next →</button>
+</div>
+<script>
+const LESSON = {
+  form: 'Recall sheet',
+  title: 'PKCE in 5 cards',
+  analogy: { icon: '📓', html: 'Like <b>exam revision</b> with your hand over the proof: say the statement, guess the next line, then slide your hand down <b>one line</b>.' },
+  legend: [
+    { key: 'v', colour: 'pink', label: 'verifier (secret)' },
+    { key: 'c', colour: 'purple', label: 'challenge (hash)' },
+    { key: 'cd', colour: 'cyan', label: 'auth code' },
+    { key: 'bad', colour: 'red', label: 'rejected' }
+  ],
+  cards: [
+    {
+      kind: 'Definition', name: 'PKCE',
+      ask: 'What does PKCE bind the authorization code to?',
+      statement: 'Proof Key for Code Exchange (RFC 7636) binds an authorization code to the client that asked for it: the client <i>commits</i> to a secret at /authorize and <i>proves</i> it at /token.',
+      hints: [
+        'Client makes a fresh random {v|code_verifier} and keeps it.',
+        '/authorize carries {c|code_challenge} and code_challenge_method=S256.',
+        'The server stores the challenge with the {cd|code} it issues.',
+        '/token carries the {v|code_verifier}; no match → {bad|invalid_grant}.'
+      ]
+    },
+    {
+      kind: 'Formula', name: 'S256',
+      ask: 'How is the challenge made from the verifier?',
+      statement: '{c|c} = base64url(sha256(ascii({v|v})))<small>{c|c} = code_challenge, {v|v} = code_verifier</small>',
+      hints: [
+        'Take the ASCII bytes of the verifier.',
+        'SHA-256 of them: 32 bytes.',
+        'base64url, no = padding: 43 characters.',
+        'At /token the server recomputes it and compares with the stored challenge.'
+      ]
+    },
+    {
+      kind: 'Theorem', name: 'Stolen code',
+      ask: 'Why can’t a thief who intercepts the code use it?',
+      statement: 'An intercepted authorization {cd|code} cannot be redeemed without the {v|code_verifier}.',
+      hints: [
+        'The browser URL carries the challenge and the code, never the verifier.',
+        'The verifier leaves the client only in the direct /token request, over TLS.',
+        'SHA-256 is one-way: the challenge does not give the verifier back.',
+        'Guessing fails: 32 random bytes = 2<sup>256</sup> options.',
+        'So the thief’s /token call gets {bad|invalid_grant}.'
+      ]
+    },
+    {
+      kind: 'Lemma', name: 'Why not plain',
+      ask: 'What goes wrong with code_challenge_method = plain?',
+      statement: 'With method <span class="m">plain</span>, anyone who can read the authorization request can redeem an intercepted {cd|code}.',
+      hints: [
+        'plain means {c|code_challenge} = {v|code_verifier}.',
+        'The challenge rides in the /authorize URL, through the browser.',
+        'So whoever reads that URL now holds the verifier.',
+        'Omit the method and the server assumes plain, so always send S256.',
+        'RFC 7636: a client that can do S256 MUST use S256.'
+      ]
+    },
+    {
+      kind: 'Rule', name: 'The numbers',
+      ask: 'What are the rules for the verifier?',
+      statement: '{v|code_verifier}: 43–128 characters from <span class="m">[A-Z a-z 0-9 - . _ ~]</span>, fresh for every authorization request, sent only at the token request.',
+      hints: [
+        '32 random bytes, base64url-encoded → 43 chars, 256 bits.',
+        'Those characters are URL-safe: no escaping needed.',
+        'A reused verifier, once leaked, unlocks every later code.',
+        'The {cd|code} itself is single-use and short-lived: 10 min max is recommended.'
+      ]
+    }
+  ],
+  deeper: {
+    title: 'Worked check and who sees what',
+    items: [
+      'RFC 7636 App. B: verifier <span class="m">dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk</span> → challenge <span class="m">E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM</span>.',
+      'Browser URL: challenge, code, state. Auth server: challenge at /authorize, verifier at /token. API: only the access_token.',
+      'A code used twice must be refused, and tokens issued from it should be revoked (RFC 6749 §4.1.2).',
+      'OAuth 2.1 (draft) and the MCP authorization spec expect PKCE with S256 from every client.'
+    ]
+  },
+  labels: { hints: 'Hints', proof: 'Proof.', showAll: 'Show all hints', cover: 'Cover hints', tap: 'Tap a hint line to uncover the next one', full: 'All shown · tap to cover again' },
+  source: 'Sources: RFC 7636 §4.1–4.6, §7.1–7.2, App. B · RFC 6749 §4.1.2 · OAuth 2.1 draft · MCP authorization spec.'
+};
+const STEPS = LESSON.cards;
+
+const $ = (id) => document.getElementById(id);
+const proofKinds = ['Theorem', 'Lemma'];
+const colourOf = Object.fromEntries(LESSON.legend.map((l) => [l.key, l.colour]));
+const fmt = (s) => s.replace(/\{(\w+)\|([^}]+)\}/g, (_, k, t) => `<span class="m" style="color:var(--${colourOf[k]})">${t}</span>`);
+const shown = STEPS.map(() => 0);
+let step = 0, showAll = false;
+
+$('kicker').textContent = LESSON.form;
+$('title').textContent = LESSON.title;
+document.title = `${LESSON.form} · ${LESSON.title}`;
+$('ico').textContent = LESSON.analogy.icon;
+$('analogy').innerHTML = LESSON.analogy.html;
+$('legend').innerHTML = LESSON.legend.map((l) => `<span><i style="background:var(--${l.colour})"></i>${l.label}</span>`).join('');
+$('dsum').textContent = LESSON.deeper.title;
+$('deeper').innerHTML = LESSON.deeper.items.map((t) => `<li>${t}</li>`).join('');
+$('src').textContent = LESSON.source;
+$('sheet').innerHTML = STEPS.map((c, i) => `<article class="card${proofKinds.includes(c.kind) ? ' proof' : ''}">
+  <span class="no">${i + 1}</span>
+  <div class="hd"><b>${c.kind}<span class="n"> ${i + 1}</span></b> (${c.name}).</div>
+  <p class="stmt${c.kind === 'Formula' ? ' disp' : proofKinds.includes(c.kind) ? ' it' : ''}">${fmt(c.statement)}</p>
+  <div class="lab"><span>${proofKinds.includes(c.kind) ? LESSON.labels.proof : LESSON.labels.hints}</span><span class="cnt"></span></div>
+  <ol class="hints">${c.hints.map((h) => `<li>${fmt(h)}</li>`).join('')}</ol>
+</article>`).join('');
+$('dots').innerHTML = STEPS.map(() => '<span></span>').join('');
+const cards = [...document.querySelectorAll('.card')];
+const dots = [...$('dots').children];
+
+function paint() {
+  cards.forEach((card, i) => {
+    const lis = [...card.querySelectorAll('.hints li')];
+    const n = showAll ? lis.length : shown[i];
+    lis.forEach((li, j) => li.classList.toggle('hid', j >= n));
+    const cnt = card.querySelector('.cnt');
+    cnt.textContent = `${n} / ${lis.length}`;
+    cnt.classList.toggle('full', n === lis.length);
+  });
+  const total = STEPS[step].hints.length, n = showAll ? total : shown[step];
+  $('sub').textContent = showAll ? '' : n === total ? LESSON.labels.full : `${LESSON.labels.tap} · ${n} / ${total}`;
+  $('all').textContent = showAll ? LESSON.labels.cover : LESSON.labels.showAll;
+}
+
+function go(k) {
+  step = Math.max(0, Math.min(STEPS.length - 1, k));
+  cards.forEach((card, i) => {
+    card.classList.toggle('on', i === step);
+    card.classList.toggle('dim', i !== step);
+    card.classList.remove('glow');
+  });
+  void cards[step].offsetWidth;
+  cards[step].classList.add('glow');
+  dots.forEach((d, i) => { d.className = i === step ? 'on' : i < step ? 'done' : ''; });
+  $('cap').textContent = STEPS[step].ask;
+  $('count').textContent = `${step + 1} / ${STEPS.length}`;
+  $('back').disabled = step === 0;
+  $('next').disabled = step === STEPS.length - 1;
+  location.hash = step + 1;
+  paint();
+}
+
+function reveal(i) {
+  if (showAll) return;
+  const lis = cards[i].querySelectorAll('.hints li');
+  if (shown[i] === lis.length) { shown[i] = 0; return paint(); }
+  const li = lis[shown[i]++];
+  li.classList.remove('just'); void li.offsetWidth; li.classList.add('just');
+  paint();
+}
+
+cards.forEach((card, i) => card.addEventListener('click', () => (i === step ? reveal(i) : go(i))));
+dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+$('back').onclick = () => go(step - 1);
+$('next').onclick = () => go(step + 1);
+$('all').onclick = () => { showAll = !showAll; paint(); };
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') go(step + 1);
+  if (e.key === 'ArrowLeft') go(step - 1);
+});
+go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

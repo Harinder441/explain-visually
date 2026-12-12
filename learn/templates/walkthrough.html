@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walkthrough · npm install, stage by stage</title>
+<meta name="lesson:form" content="Walkthrough">
+<meta name="lesson:job" content="See the whole">
+<meta name="lesson:use-for" content="a whole system or codebase in one scroll: each section answers one question with one small visual, and one real example runs through all of them">
+<meta name="lesson:concept" content="What npm install does, stage by stage: one made-up project (weather-cli) from package.json to package-lock.json, checked against the npm docs">
+<meta name="lesson:edit" content="LESSON only: title, kicker, analogy, key (the one line that prevents the biggest misread), kinds (colour legend), labels (claim badges), sections [{nav, q = the question as heading, label, lead, block {type, …}, after = the takeaway line, details (HTML, collapsed), source}], recall {statement, hints}, source. Block types: flow, branch, funnel, table, io, tiles, chain, calc, split, picker, scenario, folders, compare, ladder, cards, stats, bars, code (fields in the comment above each section's block and in BLOCKS). Write {kind|text} to colour text by a kinds key.">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1115;--bg2:#0b0d11;--s1:#151922;--s2:#1b2030;--s3:#222839;--bd:#2a3142;--bd2:#353d52;
+  --tx:#e8eaf0;--tx2:#b4bccd;--mu:#7f889c;
+  --blue:#7aa2f7;--purple:#bb9af7;--green:#9ece6a;--amber:#e0af68;--red:#f7768e;--cyan:#7dcfff;--grey:#a9b1c6;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+code,pre{font-family:var(--mono);font-size:.86em}
+code{background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:0 5px}
+.page{max-width:860px;margin:0 auto;padding:30px 22px 90px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
+h1{font-size:30px;line-height:1.2;margin:6px 0 14px;letter-spacing:-.01em}
+.analogy{display:flex;gap:12px;align-items:center;background:linear-gradient(90deg,#2c2416,transparent);border:1px solid #4a3c22;border-radius:14px;padding:10px 15px;margin:0 0 12px;color:var(--tx2)}
+.analogy .ico{font-size:22px}
+.key{border-left:4px solid var(--cyan);background:var(--s1);border-radius:0 12px 12px 0;padding:11px 16px;margin:0 0 16px;font-size:16.5px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--tx2);margin:0 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:0 0 18px;background:rgba(15,17,21,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);scrollbar-width:none}
+.nav a{flex:none;font-size:12.5px;text-decoration:none;color:var(--tx2);border:1px solid var(--bd);border-radius:99px;padding:3px 11px;white-space:nowrap}
+.nav a b{color:var(--mu);margin-right:5px;font-weight:600}
+.nav a.on{border-color:var(--blue);color:var(--tx)}
+section{padding:26px 0 30px;border-bottom:1px solid var(--bd);scroll-margin-top:52px}
+.sh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sh .n{color:var(--mu);font-weight:700;font-size:20px}
+h2{font-size:21px;line-height:1.3;margin:0;flex:1 1 260px}
+.lab{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#0b0d11;background:var(--lc);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.lead{color:var(--tx2);margin:6px 0 14px}
+.after{margin:14px 0 0;font-weight:600}
+.src{font-size:12.5px;color:var(--mu);margin-top:10px;word-break:break-word}
+details{margin-top:10px;background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;color:var(--tx2);font-size:14.5px}
+summary{cursor:pointer;color:var(--tx);font-size:14px}
+.box{background:var(--bg2);border:1px solid var(--bd);border-radius:16px;padding:16px}
+.arr{text-align:center;color:var(--mu);line-height:1;padding:6px 0;font-size:15px}
+.node{--c:var(--grey);background:color-mix(in srgb,var(--c) 11%,var(--s1));border:1px solid color-mix(in srgb,var(--c) 35%,var(--bd));border-radius:12px;padding:11px 14px;text-align:center}
+.node .nn{font-weight:650}
+.node .ns{color:var(--tx2);font-size:14px}
+.node code{display:inline-block;margin:3px 0;font-size:13px;word-break:break-all}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.subn{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
+.subn b{display:block;font-size:14.5px}.subn span{color:var(--tx2);font-size:13.5px}
+.q{border:1px dashed var(--bd2);border-radius:12px;padding:10px 14px;text-align:center;font-weight:600}
+.fork{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.arm{--c:var(--grey);background:color-mix(in srgb,var(--c) 10%,var(--s1));border:1px solid color-mix(in srgb,var(--c) 35%,var(--bd));border-radius:12px;padding:12px 14px}
+.arm .pill{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--c);color:var(--c);border-radius:99px;padding:0 9px;margin-bottom:6px}
+.arm b{display:block;font-size:16px;margin-bottom:4px}
+.arm ul{margin:0;padding-left:18px;color:var(--tx2);font-size:14.5px}
+.fun{display:flex;flex-direction:column;gap:14px}
+.fr .top{display:flex;justify-content:space-between;gap:10px;font-weight:650}
+.fr .top em{font-style:normal;font-size:20px}
+.fr .top small{color:var(--red);font-weight:600;margin-left:8px;font-size:13px}
+.track{height:20px;background:var(--s2);border-radius:7px;overflow:hidden;margin:4px 0 3px}
+.track i{display:block;height:100%;background:var(--c);border-radius:7px}
+.fr .note{color:var(--tx2);font-size:13.5px}
+.tbl{overflow-x:auto;border:1px solid var(--bd);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;color:var(--mu);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;background:var(--s1)}
+th,td{padding:9px 13px;border-bottom:1px solid var(--bd);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.t-ok{color:var(--green)}.t-warn{color:var(--amber)}.t-bad{color:var(--red)}.t-mu{color:var(--mu)}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+.card .ico{font-size:30px;line-height:1}
+.card .tt{font-weight:650;margin:4px 0 2px}
+.card .tx{color:var(--tx2);font-size:14.5px}
+.tag{display:inline-block;font-size:11.5px;color:var(--mu);border:1px solid var(--bd2);border-radius:6px;padding:0 6px;margin-top:6px}
+.io-in{display:flex;gap:14px;align-items:center;text-align:left}
+.io-in .ico{font-size:44px;flex:none;width:66px;height:66px;display:grid;place-items:center;background:var(--s2);border-radius:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center}
+.tile .ico{font-size:46px;line-height:1.2}
+.tile .tt{font-weight:600;font-size:14.5px}
+.tile .v{font-size:13px;font-weight:700}
+pre.code{margin:0;background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;color:var(--tx)}
+.joint{text-align:center;color:var(--mu);font-size:13px;padding:5px 0}
+.calc label{display:block;margin:0 0 10px}
+.calc .lt{display:flex;justify-content:space-between;font-weight:600}
+.calc input[type=range]{width:100%;accent-color:var(--blue)}
+.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;border-top:1px solid var(--bd);padding-top:12px;margin-top:4px}
+.outs div{color:var(--tx2);font-size:13.5px}.outs b{display:block;color:var(--tx);font-size:22px}
+.big{background:var(--s1);border-radius:12px;text-align:center;padding:10px;margin-top:10px}
+.big span{color:var(--tx2);font-size:13.5px}.big b{display:block;font-size:30px}
+.verdict{text-align:center;font-weight:700;margin-top:10px}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.parts .node b.n{display:block;font-size:32px;line-height:1.2}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chips button,.opts button{font:inherit;font-size:13.5px;color:var(--tx2);background:var(--s1);border:1px solid var(--bd);border-radius:99px;padding:4px 12px;cursor:pointer}
+.chips button.on{color:var(--tx);border-color:var(--purple);background:color-mix(in srgb,var(--purple) 15%,var(--s1))}
+.pick h3{margin:0;font-size:17px;font-family:var(--mono);word-break:break-all}
+.pick .ask{color:var(--purple);font-weight:600;margin:2px 0 8px}
+.pick ul{margin:0;padding-left:0;list-style:none}
+.pick li{padding:4px 0;border-top:1px solid var(--bd);font-size:14.5px}
+.pick li::before{content:"✓ ";color:var(--green)}
+.pick .warn{color:var(--amber);font-size:13.5px;margin-top:8px}
+.opts{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.opts button{text-align:left;border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.opts button i{width:14px;height:14px;border-radius:50%;border:2px solid var(--bd2);flex:none}
+.opts button.on{color:var(--tx);border-color:var(--blue)}
+.opts button.on i{border-color:var(--blue);background:var(--blue)}
+.sc-note{color:var(--tx2);font-size:14px;margin-top:8px}
+.tree{font-size:14.5px}
+.tree .it{display:grid;grid-template-columns:22px 1fr;gap:4px 8px;padding:5px 0}
+.tree .it .l{color:var(--mu)}
+.tree .it b{font-family:var(--mono);font-size:14px;word-break:break-all}
+.tree .it span{display:block;color:var(--tx2);font-size:13.5px}
+.tree .root{font-family:var(--mono);font-weight:700;margin-bottom:4px}
+.foot{color:var(--mu);font-size:13px;margin-top:10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cols .box{padding:12px}
+.cols h4{margin:0;font-size:16px}.cols p{margin:0 0 10px;color:var(--tx2);font-size:13.5px}
+.lad .rung{background:var(--s1);border-radius:10px;padding:8px 14px}
+.lad .rung span{display:block;color:var(--tx2);font-size:13.5px}
+.lad .rung b{font-size:16.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.stat{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+.stat .k{color:var(--mu);font-size:13px}.stat b{display:block;font-size:30px;line-height:1.2}.stat span{color:var(--tx2);font-size:13.5px}
+.bars .br{display:grid;grid-template-columns:80px 1fr 110px;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.bars .br .track{margin:0;height:16px}.bars .br span:last-child{color:var(--tx2);text-align:right}
+.recall{margin-top:30px;background:var(--s1);border:1px solid var(--bd2);border-radius:16px;padding:18px}
+.recall h2{font-size:18px;margin-bottom:8px}
+.recall button{font:inherit;font-size:14px;color:var(--tx);background:var(--s3);border:1px solid var(--bd2);border-radius:10px;padding:6px 14px;cursor:pointer;margin:10px 6px 0 0}
+.recall ol{margin:10px 0 0;padding-left:20px;color:var(--tx2)}
+.recall .st{margin-top:12px;font-size:16.5px;font-weight:600;border-left:4px solid var(--green);padding-left:12px}
+.recall [hidden]{display:none}
+.source{color:var(--mu);font-size:12.5px;margin-top:22px}
+@media (max-width:600px){
+  .page{padding:20px 14px 70px}
+  h1{font-size:25px}h2{font-size:19px}
+  .box{padding:12px}
+  .bars .br{grid-template-columns:60px 1fr 84px}
+  .io-in .ico{width:54px;height:54px;font-size:34px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker" id="kicker"></div>
+  <h1 id="title"></h1>
+  <div class="analogy"><span class="ico">💡</span><span id="analogy"></span></div>
+  <div class="key" id="key"></div>
+  <div class="legend" id="legend"></div>
+  <nav class="nav" id="nav"></nav>
+  <main id="secs"></main>
+  <div class="recall" id="recall"></div>
+  <div class="source" id="source"></div>
+</div>
+<script>
+const LESSON = {
+  title: "npm install: one run, start to finish",
+  kicker: "Walkthrough · npm CLI v11, from the public docs",
+  analogy: "Like cooking from a recipe card with the exact brands written in: check the pantry before the shop, and check each packet's seal before it goes in the pot.",
+  key: "npm install builds <b>one whole tree of exact versions</b>. When package-lock.json still matches package.json, <b>the lockfile picks every version</b>, not the newest release.",
+  kinds: {
+    input: { name: "Your project files", color: "var(--grey)" },
+    code:  { name: "npm's own logic", color: "var(--green)" },
+    net:   { name: "Registry / network", color: "var(--blue)" },
+    disk:  { name: "Written to disk", color: "var(--purple)" },
+    run:   { name: "A package's code runs", color: "var(--amber)" },
+  },
+  labels: {
+    docs:  { name: "from npm docs", color: "var(--green)" },
+    infer: { name: "inferred", color: "var(--cyan)" },
+    illus: { name: "illustrative", color: "var(--amber)" },
+    unver: { name: "unverified", color: "var(--red)" },
+  },
+  sections: [
+    {
+      nav: "Whole run", label: "docs",
+      q: "What happens when you run npm install?",
+      lead: "Eight stages. Two touch the network, and one runs other people's code.",
+      // flow: items [{kind, name, sub?, code?, split? [{name, sub}]}]
+      block: { type: "flow", items: [
+        { kind: "input", name: "You run it in weather-cli/", code: "npm install" },
+        { kind: "code", name: "Read package.json + package-lock.json", sub: "3 direct ranges, plus the lock if there is one" },
+        { kind: "code", name: "Resolve the dependency tree", sub: "Every range becomes one exact version" },
+        { kind: "net", name: "Fetch metadata from the registry", sub: "Only for packages the lock can't pin" },
+        { kind: "net", name: "Get the tarballs", sub: "From the local cache when possible", split: [
+          { name: "Cache hit", sub: "~/.npm/_cacache, no download" },
+          { name: "Cache miss", sub: "Download from registry.npmjs.org" } ] },
+        { kind: "code", name: "Verify integrity", sub: "sha512 of each tarball vs the lock" },
+        { kind: "disk", name: "Extract into node_modules", sub: "Hoisted as high as possible, deduped" },
+        { kind: "run", name: "Run lifecycle scripts", sub: "preinstall, install, postinstall" },
+        { kind: "disk", name: "Write package-lock.json", sub: "The exact tree, for next time" },
+      ] },
+      after: "Most of an install is bookkeeping; the risky parts are the network and the scripts.",
+      details: "The example project <code>weather-cli</code> and every package name on this page are made up. By default npm also sends an audit report to the registry and prints a funding message (<code>audit</code> and <code>fund</code> both default to true); this page skips both.",
+      source: "docs.npmjs.com/cli/v11/commands/npm-install · docs.npmjs.com/cli/v11/using-npm/config (audit, fund)",
+    },
+    {
+      nav: "Lockfile", label: "docs",
+      q: "Does npm pick fresh versions every time?",
+      lead: "No. A matching lockfile settles every version before anything is fetched.",
+      // branch: top, q, arms [{label, kind, title, items}]
+      block: { type: "branch", top: "npm install", q: "Is there a package-lock.json whose versions satisfy package.json?", arms: [
+        { label: "No", kind: "code", title: "Resolve from ranges", items: ["Read each range in package.json", "Ask the registry what matches", "Build the tree, write a new lock"] },
+        { label: "Yes", kind: "disk", title: "Follow the lock", items: ["Exact versions and tarball URLs from the lock", "Skip repeated metadata lookups", "Lock stays as it is"] },
+      ] },
+      after: "Two laptops get the same tree because the lock picks versions, not the day you ran install.",
+      details: "If several exist, the order is <code>npm-shrinkwrap.json</code>, then <code>package-lock.json</code>, then <code>yarn.lock</code>. Edit a range so the locked version no longer fits, and npm resolves that part again and updates the lock.",
+      source: "docs.npmjs.com/cli/v11/commands/npm-install (Description) · docs.npmjs.com/cli/v11/configuring-npm/package-lock-json",
+    },
+    {
+      nav: "Ranges", label: "docs",
+      q: "Which versions does a caret range accept?",
+      lead: "weather-cli asks for http-get ^3.0.0. Move the versions and watch the verdict.",
+      // calc: inputs [{id, label, min, max, step, value, pre}], compute(v) → {outs [{label, value}], big {label, value}, verdict {ok, text}}, foot
+      block: { type: "calc",
+        inputs: [
+          { id: "r", label: "Range in package.json (major)", min: 1, max: 4, step: 1, value: 3, pre: "^" },
+          { id: "a", label: "Published version: major", min: 1, max: 5, step: 1, value: 3 },
+          { id: "b", label: "Published version: minor", min: 0, max: 9, step: 1, value: 1 },
+        ],
+        compute: (v) => {
+          const cand = v.a + "." + v.b + ".0", range = "^" + v.r + ".0.0";
+          return {
+            outs: [{ label: "Lowest allowed", value: v.r + ".0.0" }, { label: "Must stay below", value: (v.r + 1) + ".0.0" }],
+            big: { label: "Candidate", value: cand },
+            verdict: v.a === v.r ? { ok: true, text: cand + " matches " + range + ": same major, so npm may pick it" }
+              : { ok: false, text: cand + " is outside " + range + (v.a > v.r ? ": a new major is never picked" : ": below the range") },
+          };
+        },
+        foot: "For 1.0.0 and up, ^M.m.p means ≥ M.m.p and < (M+1).0.0. Below 1.0.0 the caret is narrower: ^0.2.3 stays below 0.3.0.",
+      },
+      after: "A caret range takes new minors and patches, never a new major.",
+      details: "By default a range only matches stable versions; 3.2.0-beta.1 needs a prerelease in the range itself. Other forms: <code>~3.0.0</code> (patches only), <code>3.0.4</code> (exact), <code>*</code> (anything).",
+      source: "docs.npmjs.com/about-semantic-versioning · docs.npmjs.com/cli/v11/configuring-npm/package-json (dependencies) · semver.npmjs.com",
+    },
+    {
+      nav: "Metadata", label: "docs",
+      q: "What does npm ask the registry about one package?",
+      lead: "With no lock, each package name costs one metadata request.",
+      // io: input {ico, title, text}, process {kind, name, sub}, output {title, text, tag}, store? {kind, name}
+      block: { type: "io",
+        input: { ico: "📦", title: "One range from the tree", text: "http-get@^3.0.0, from weather-cli's package.json" },
+        process: { kind: "net", name: "GET registry.npmjs.org/http-get", sub: "The package's metadata: its versions, their dependencies, tarball URLs and integrity" },
+        output: { title: "Picked: http-get 3.0.4", text: "A stable version that matches ^3.0.0, with its tarball URL and sha512 string", tag: "illustrative" },
+        store: { kind: "disk", name: "Response kept in ~/.npm/_cacache" },
+      },
+      after: "The chosen version's own dependencies (retry-wait, url-tools) go through the same step.",
+      details: "With a lock that already pins http-get, npm can skip this request: skipping repeated metadata lookups is one of the lockfile's stated purposes. The registry is <code>https://registry.npmjs.org</code> unless you configure another.",
+      source: "docs.npmjs.com/cli/v11/using-npm/registry · docs.npmjs.com/cli/v11/commands/npm-cache · docs.npmjs.com/cli/v11/configuring-npm/package-lock-json",
+    },
+    {
+      nav: "Tarball source", label: "infer",
+      q: "Where does each tarball come from?",
+      lead: "npm tries the cheapest place first.",
+      // chain: items [{name, sub, kind}], joint = text between items
+      block: { type: "chain", joint: "if it isn't there ↓", items: [
+        { kind: "disk", name: "node_modules already has it", sub: "Right version in place: nothing to do" },
+        { kind: "code", name: "Local cache", sub: "~/.npm/_cacache, looked up by content hash" },
+        { kind: "net", name: "The registry", sub: "Download the resolved URL; the cache keeps a copy" },
+      ] },
+      after: "A warm cache turns most of an install into local disk work.",
+      details: "<code>--prefer-offline</code> uses cached data without checking it is fresh; <code>--offline</code> makes no network requests, so anything missing from the cache fails.",
+      source: "docs.npmjs.com/cli/v11/commands/npm-cache (content-addressable cache) · docs.npmjs.com/cli/v11/using-npm/config (offline, prefer-offline)",
+    },
+    {
+      nav: "Downloads", label: "illus",
+      q: "How much does weather-cli download?",
+      lead: "A fresh clone on a laptop that has installed some of these before.",
+      // split: total {n, label}, parts [{n, name, sub, kind}], foot
+      block: { type: "split", total: { n: 8, label: "packages in weather-cli's tree" }, parts: [
+        { n: 3, kind: "code", name: "Cache hits", sub: "cli-args, str-width 2.0.1, ansi-codes" },
+        { n: 5, kind: "net", name: "Downloads", sub: "http-get, pretty-table and 3 of their deps" },
+      ], foot: "Illustrative: which packages hit depends on what this machine installed before." },
+      after: "Delete node_modules and install again: all 8 now come from the cache.",
+      source: "docs.npmjs.com/cli/v11/commands/npm-cache · example numbers are illustrative",
+    },
+    {
+      nav: "Integrity", label: "docs",
+      q: "What does the integrity check catch?",
+      lead: "Every tarball is hashed and compared with the string in the lock.",
+      // tiles: items [{ico, name, verdict, keep}], process {kind, name, sub}, result {label, code}
+      block: { type: "tiles",
+        items: [
+          { ico: "✅", name: "Bytes match the lock", verdict: "Extract", keep: true },
+          { ico: "💾", name: "Cached copy got corrupted", verdict: "Fetch again", keep: false },
+          { ico: "⚠️", name: "Registry sends other bytes", verdict: "Install fails", keep: false },
+        ],
+        process: { kind: "code", name: "sha512 of the tarball vs the lock", sub: "Also checked on every cache write and read" },
+        result: { label: "Lock entry (illustrative)", code: '"integrity": "sha512-9Xk…Q=="' },
+      },
+      after: "The hash ties each install to the exact bytes the lock first saw.",
+      details: "The field is a Standard Subresource Integrity string, <code>sha512</code> or, for old packages, <code>sha1</code>. Cache corruption either raises an error or makes npm refetch the data.",
+      source: "docs.npmjs.com/cli/v11/configuring-npm/package-lock-json (integrity) · docs.npmjs.com/cli/v11/commands/npm-cache",
+    },
+    {
+      nav: "Dedupe", label: "illus",
+      q: "Why are there fewer folders than requests?",
+      lead: "weather-cli's tree asks for packages 9 times.",
+      // funnel: rows [{label, n, kind, note}]; the drop from the previous row is computed
+      block: { type: "funnel", rows: [
+        { label: "Dependency requests", n: 9, kind: "input", note: "3 direct + 6 from the dependencies themselves" },
+        { label: "Distinct name@version", n: 8, kind: "code", note: "ansi-codes@^5 is asked for twice; one copy serves both" },
+        { label: "Folders at the top of node_modules", n: 7, kind: "disk", note: "str-width 1.0.3 nests under pretty-table" },
+      ] },
+      after: "Shared versions are stored once; clashing versions nest.",
+      details: "npm's own example: with <code>A{B,C}, B{C}, C{D}</code>, B's need for C is met by the C that A already put higher up, so C and D both sit at the top.",
+      source: "docs.npmjs.com/cli/v11/commands/npm-install (Algorithm) · example numbers are illustrative",
+    },
+    {
+      nav: "node_modules", label: "illus",
+      q: "What does node_modules look like afterwards?",
+      lead: "Flat where it can be, nested only where versions clash.",
+      // folders: root, items [{name, sub, file?}], foot
+      block: { type: "folders", root: "weather-cli/node_modules/", items: [
+        { name: "cli-args/", sub: "direct · needs str-width ^2" },
+        { name: "http-get/", sub: "direct · needs retry-wait, url-tools" },
+        { name: "pretty-table/", sub: "direct · needs str-width ^1, ansi-codes" },
+        { name: "↳ str-width/", sub: "1.0.3, inside pretty-table/node_modules: the top slot holds 2.0.1" },
+        { name: "str-width/", sub: "2.0.1, hoisted" },
+        { name: "ansi-codes/", sub: "one copy, shared" },
+        { name: "retry-wait/", sub: "hoisted from http-get" },
+        { name: "url-tools/", sub: "hoisted from http-get" },
+        { name: ".package-lock.json", sub: "the hidden lockfile", file: true },
+      ], foot: "Which str-width takes the top slot depends on the order npm walks the tree. Default strategy: hoisted; also nested, shallow and linked." },
+      after: "Node finds a package by walking up the folders, so one hoisted copy serves every dependent.",
+      source: "docs.npmjs.com/cli/v11/commands/npm-install (Algorithm, install-strategy) · docs.npmjs.com/cli/v11/configuring-npm/package-lock-json (hidden lockfile)",
+    },
+    {
+      nav: "Scripts", label: "docs",
+      q: "Whose code runs during an install?",
+      lead: "Any package can ship install scripts, and npm runs them.",
+      // cards: items [{ico, name, text, kind}]
+      block: { type: "cards", items: [
+        { ico: "1️⃣", kind: "run", name: "preinstall", text: "Before the package is installed" },
+        { ico: "2️⃣", kind: "run", name: "install", text: "Has binding.gyp and no install script? Defaults to node-gyp rebuild" },
+        { ico: "3️⃣", kind: "run", name: "postinstall", text: "After it is installed. pretty-table has one (illustrative)" },
+        { ico: "🏠", kind: "input", name: "prepare", text: "Your own project only, on a plain npm install" },
+      ] },
+      after: "An install runs code from every package that ships these scripts, not only your three.",
+      details: "Since npm 7 these run in the background; <code>--foreground-scripts</code> shows their output. <code>--ignore-scripts</code> skips scripts from package.json files. The lock marks such packages with <code>hasInstallScript: true</code>.",
+      source: "docs.npmjs.com/cli/v11/using-npm/scripts · docs.npmjs.com/cli/v11/using-npm/config (ignore-scripts, foreground-scripts)",
+    },
+    {
+      nav: "Lock entry", label: "illus",
+      q: "What does package-lock.json record for one package?",
+      lead: "One entry per folder, keyed by its path in node_modules.",
+      // code: text (HTML; escape < and >)
+      block: { type: "code", text: `"node_modules/http-get": {
+  "version": "3.0.4",
+  "resolved": "…/http-get-3.0.4.tgz",
+  "integrity": "sha512-9Xk…Q==",
+  "dependencies": {
+    "retry-wait": "^1.2.0",
+    "url-tools": "^1.0.0"
+  }
+}` },
+      after: "Version, place and hash: enough to rebuild the same folder without asking the registry.",
+      details: "The full <code>resolved</code> value here would be <code>https://registry.npmjs.org/http-get/-/http-get-3.0.4.tgz</code>. npm v9 and later write <code>lockfileVersion: 3</code>. Other per-package fields include <code>dev</code>, <code>optional</code>, <code>hasInstallScript</code>, <code>bin</code>, <code>license</code> and <code>engines</code>.",
+      source: "docs.npmjs.com/cli/v11/configuring-npm/package-lock-json",
+    },
+    {
+      nav: "Files", label: "docs",
+      q: "Where does an install leave its traces?",
+      lead: "Five places, each answering one question. Tap one.",
+      // picker: items [{name, ask, checks [..], warn?}]
+      block: { type: "picker", items: [
+        { name: "package.json", ask: "What did you ask for?", checks: ["Ranges, not exact versions", "A plain npm install only reads it", "npm install &lt;pkg&gt; adds a range to it"] },
+        { name: "package-lock.json", ask: "Which exact tree was installed?", checks: ["version, resolved and integrity per package", "Meant to be committed"] },
+        { name: "node_modules/", ask: "Where is the code?", checks: ["One folder per package, hoisted", "Nested folders only for clashes"] },
+        { name: "node_modules/.package-lock.json", ask: "Can the next run skip reading node_modules?", checks: ["The hidden lockfile, npm v7+", "Used only if no package folder is newer than it"] },
+        { name: "~/.npm/_cacache", ask: "What can be reused without the network?", checks: ["HTTP responses and tarballs, content-addressed", "Verified on every write and read"], warn: "npm never cleans it up; it only grows. Clear it only to free disk space." },
+      ] },
+      after: "Only package.json and package-lock.json belong in git.",
+      source: "docs.npmjs.com/cli/v11/configuring-npm/package-lock-json · docs.npmjs.com/cli/v11/commands/npm-cache · docs.npmjs.com/cli/v11/commands/npm-install",
+    },
+    {
+      nav: "Next run", label: "illus",
+      q: "What does weather-cli's next npm install do?",
+      lead: "Pick what changed since the last install.",
+      // scenario: options [{label, outs [{label, value, tone}], note}]
+      block: { type: "scenario", options: [
+        { label: "Nothing changed", outs: [{ label: "Downloads", value: "0", tone: "ok" }, { label: "package-lock.json", value: "Unchanged", tone: "ok" }], note: "The hidden lockfile matches the folders, so there is nothing to do." },
+        { label: "Deleted node_modules", outs: [{ label: "Downloads", value: "0", tone: "ok" }, { label: "package-lock.json", value: "Unchanged", tone: "ok" }], note: "All 8 tarballs come from the cache and are extracted again." },
+        { label: "Changed http-get to ^4.0.0", outs: [{ label: "Downloads", value: "http-get 4.x + new deps", tone: "warn" }, { label: "package-lock.json", value: "Updated", tone: "warn" }], note: "The locked 3.0.4 no longer fits the range, so that part of the tree is resolved again." },
+        { label: "Cleared the cache", outs: [{ label: "Downloads", value: "0", tone: "ok" }, { label: "package-lock.json", value: "Unchanged", tone: "ok" }], note: "node_modules is still correct; the cache matters only when a folder is missing." },
+      ] },
+      after: "Downloads happen only when a folder is missing and the cache can't supply it.",
+      source: "docs.npmjs.com/cli/v11/commands/npm-install · docs.npmjs.com/cli/v11/configuring-npm/package-lock-json · outcomes inferred, not measured",
+    },
+    {
+      nav: "install vs ci", label: "docs",
+      q: "When should you run npm ci instead?",
+      lead: "Same stages, different rules about the lock.",
+      // compare: cols [{title, sub, flow [node…]}]
+      block: { type: "compare", cols: [
+        { title: "npm install", sub: "While you work on the project", flow: [
+          { kind: "input", name: "Lockfile optional" },
+          { kind: "code", name: "Lock out of date?", sub: "Re-resolve that part" },
+          { kind: "disk", name: "Update node_modules in place" },
+          { kind: "disk", name: "May rewrite the lock" },
+        ] },
+        { title: "npm ci", sub: "In CI and clean builds", flow: [
+          { kind: "input", name: "Lockfile required" },
+          { kind: "code", name: "Lock out of date?", sub: "Exit with an error" },
+          { kind: "disk", name: "Delete node_modules first" },
+          { kind: "disk", name: "Never write package.json or the lock" },
+        ] },
+      ] },
+      after: "npm ci installs exactly the lock or stops; npm install may change the lock to fit.",
+      details: "npm ci installs whole projects only: it can't add one dependency.",
+      source: "docs.npmjs.com/cli/v11/commands/npm-ci",
+    },
+    {
+      nav: "Flags", label: "docs",
+      q: "Which flag changes which stage?",
+      lead: "The ones worth knowing, by the stage they touch.",
+      // table: head [..], rows [[cell…]]; a cell is text or {t, tone: ok|warn|bad|mu}
+      block: { type: "table", head: ["Stage", "Flag and effect"], rows: [
+        ["Fetch", "<code>--prefer-offline</code> uses cached data without a freshness check"],
+        ["Fetch", { t: "<code>--offline</code>: no network; anything uncached fails", tone: "warn" }],
+        ["Resolve", "<code>--legacy-peer-deps</code> ignores peerDependencies, as npm 3–6 did"],
+        ["Extract", "<code>--omit=dev</code> keeps devDependencies in the lock, off the disk"],
+        ["Extract", "<code>--install-strategy</code>: hoisted (default), nested, shallow or linked"],
+        ["Scripts", { t: "<code>--ignore-scripts</code>: none from package.json files run", tone: "ok" }],
+      ] },
+      after: "Since npm 7, peerDependencies are installed by default; --legacy-peer-deps turns that off.",
+      details: "<code>omit</code> defaults to <code>dev</code> when <code>NODE_ENV=production</code>. <code>--package-lock=false</code> ignores package-lock.json files.",
+      source: "docs.npmjs.com/cli/v11/using-npm/config · docs.npmjs.com/cli/v11/configuring-npm/package-json (peerDependencies)",
+    },
+    {
+      nav: "Mental model", label: "docs",
+      q: "The whole install in eight questions",
+      lead: "If you remember one thing, remember this ladder.",
+      // ladder: rows [{q, a, kind}]
+      block: { type: "ladder", rows: [
+        { q: "Which versions am I allowed?", a: "Ranges in package.json", kind: "input" },
+        { q: "Which exact versions?", a: "The lock, else resolve", kind: "code" },
+        { q: "What exists, and where?", a: "Registry metadata", kind: "net" },
+        { q: "Do I have the bytes already?", a: "Cache, else download", kind: "net" },
+        { q: "Are they the right bytes?", a: "sha512 integrity", kind: "code" },
+        { q: "Where does each folder go?", a: "Hoisted node_modules", kind: "disk" },
+        { q: "What runs on my machine?", a: "Install scripts", kind: "run" },
+        { q: "Same tree next time?", a: "package-lock.json", kind: "disk" },
+      ] },
+      after: "When an install surprises you, find the rung: most surprises are the lock (versions) or scripts (side effects).",
+      source: "this page, sections 1–15",
+    },
+  ],
+  recall: {
+    statement: "Read package.json + lock → resolve one tree (the lock wins if it fits) → metadata for anything unpinned → tarballs from node_modules, cache, else registry → check sha512 → extract, hoisted and deduped → run install scripts → write package-lock.json.",
+    hints: [
+      "When does the lock beat the newest version?",
+      "Three places a tarball can come from, in order.",
+      "What does the integrity string protect against?",
+      "Why does one str-width end up nested?",
+      "Which scripts run for a dependency, and how do you stop them?",
+    ],
+  },
+  source: "npm docs at docs.npmjs.com (npm install, npm ci, npm cache, config, scripts, package.json, package-lock.json, about semantic versioning). weather-cli and its packages are made up; their numbers are illustrative.",
+};
+
+const kind = (k) => LESSON.kinds[k] || { name: "", color: "var(--grey)" };
+const fmt = (s) => String(s ?? "").replace(/\{(\w+)\|([^}]+)\}/g, (_, k, t) => `<b style="color:${kind(k).color}">${t}</b>`);
+const ARR = '<div class="arr">↓</div>';
+const node = (it) => `<div class="node" style="--c:${kind(it.kind).color}"><div class="nn">${fmt(it.name)}</div>${it.code ? `<code>${it.code}</code>` : ""}${it.sub ? `<div class="ns">${fmt(it.sub)}</div>` : ""}${it.split ? `<div class="row2">${it.split.map((s) => `<div class="subn"><b>${fmt(s.name)}</b><span>${fmt(s.sub)}</span></div>`).join("")}</div>` : ""}</div>`;
+const cell = (c) => typeof c === "object" ? `<span class="t-${c.tone || "mu"}">${fmt(c.t)}</span>` : fmt(c);
+
+const BLOCKS = {
+  flow: (b) => `<div class="box">${b.items.map(node).join(ARR)}</div>`,
+  branch: (b) => `<div class="box">${node({ kind: "shop", name: b.top })}${ARR}<div class="q">${fmt(b.q)}</div>${ARR}<div class="fork">${b.arms.map((a) => `<div class="arm" style="--c:${kind(a.kind).color}"><span class="pill">${a.label}</span><b>${fmt(a.title)}</b><ul>${a.items.map((i) => `<li>${fmt(i)}</li>`).join("")}</ul></div>`).join("")}</div></div>`,
+  funnel: (b) => { const max = Math.max(...b.rows.map((r) => r.n)); return `<div class="box fun">${b.rows.map((r, i) => { const d = i ? b.rows[i - 1].n - r.n : 0; return `<div class="fr" style="--c:${kind(r.kind).color}"><div class="top"><span>${fmt(r.label)}${d > 0 ? `<small>−${d.toLocaleString()}</small>` : ""}</span><em>${r.n.toLocaleString()}</em></div><div class="track"><i style="width:${(r.n / max) * 100}%"></i></div><div class="note">${fmt(r.note)}</div></div>`; }).join("")}</div>`; },
+  table: (b) => `<div class="tbl"><table><thead><tr>${b.head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${b.rows.map((r) => `<tr>${r.map((c) => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`,
+  io: (b) => `<div class="box"><div class="card io-in"><div class="ico">${b.input.ico}</div><div><div class="tt">${fmt(b.input.title)}</div><div class="tx">${fmt(b.input.text)}</div></div></div>${ARR}${node(b.process)}${ARR}<div class="card"><div class="tt">${fmt(b.output.title)}</div><div class="tx">${fmt(b.output.text)}</div>${b.output.tag ? `<span class="tag">${b.output.tag}</span>` : ""}</div>${b.store ? ARR + node(b.store) : ""}</div>`,
+  tiles: (b) => `<div class="box"><div class="tiles">${b.items.map((t) => `<div class="tile"><div class="ico">${t.ico}</div><div class="tt">${fmt(t.name)}</div><div class="v ${t.keep ? "t-ok" : "t-bad"}">${fmt(t.verdict)}</div></div>`).join("")}</div>${ARR}${node(b.process)}${ARR}<div class="card"><div class="tx" style="font-size:13px">${b.result.label}</div><pre class="code">${b.result.code}</pre></div></div>`,
+  chain: (b) => `<div class="box">${b.items.map(node).join(`<div class="joint">${b.joint}</div>`)}</div>`,
+  calc: (b) => `<div class="box calc">${b.inputs.map((i) => `<label><div class="lt"><span>${i.label}</span><span data-o="${i.id}"></span></div><input type="range" data-i="${i.id}" min="${i.min}" max="${i.max}" step="${i.step}" value="${i.value}"></label>`).join("")}<div class="outs" data-outs></div><div class="big" data-big></div><div class="verdict" data-v></div>${b.foot ? `<div class="foot">${fmt(b.foot)}</div>` : ""}</div>`,
+  split: (b) => `<div class="box">${node({ kind: "shop", name: `<b style="font-size:26px">${b.total.n.toLocaleString()}</b>`, sub: b.total.label })}${ARR}<div class="parts">${b.parts.map((p) => `<div class="node" style="--c:${kind(p.kind).color}"><b class="n">${p.n.toLocaleString()}</b><div class="nn">${fmt(p.name)}</div><div class="ns">${fmt(p.sub)}</div></div>`).join("")}</div>${b.foot ? `<div class="foot">${fmt(b.foot)}</div>` : ""}</div>`,
+  picker: (b) => `<div class="box"><div class="chips">${b.items.map((it, i) => `<button data-p="${i}">${it.name}</button>`).join("")}</div><div class="pick" data-pick></div></div>`,
+  scenario: (b) => `<div class="box"><div class="opts">${b.options.map((o, i) => `<button data-s="${i}"><i></i>${fmt(o.label)}</button>`).join("")}</div><div class="outs" data-outs></div><div class="sc-note" data-note></div></div>`,
+  folders: (b) => `<div class="box tree"><div class="root">📁 ${b.root}</div>${b.items.map((it, i) => `<div class="it"><span class="l">${i === b.items.length - 1 ? "└" : "├"}</span><div><b>${it.file ? "📄" : "📁"} ${it.name}</b><span>${fmt(it.sub)}</span></div></div>`).join("")}${b.foot ? `<div class="foot">${fmt(b.foot)}</div>` : ""}</div>`,
+  compare: (b) => `<div class="cols">${b.cols.map((c) => `<div class="box"><h4>${fmt(c.title)}</h4><p>${fmt(c.sub)}</p>${c.flow.map(node).join(ARR)}</div>`).join("")}</div>`,
+  ladder: (b) => `<div class="box lad">${b.rows.map((r) => `<div class="rung"><span>${fmt(r.q)}</span><b style="color:${kind(r.kind).color}">${fmt(r.a)}</b></div>`).join(ARR)}</div>`,
+  cards: (b) => `<div class="grid">${b.items.map((c) => `<div class="card" style="border-top:3px solid ${kind(c.kind).color}"><div class="ico">${c.ico || ""}</div><div class="tt">${fmt(c.name)}</div><div class="tx">${fmt(c.text)}</div></div>`).join("")}</div>`,
+  stats: (b) => `<div class="grid">${b.items.map((s) => `<div class="stat"><div class="k">${fmt(s.label)}</div><b>${s.n}</b><span>${fmt(s.sub)}</span></div>`).join("")}</div>`,
+  bars: (b) => { const max = Math.max(...b.rows.map((r) => r.n)); return `<div class="box bars">${b.rows.map((r) => `<div class="br" style="--c:${kind(r.kind || b.kind).color}"><span>${fmt(r.label)}</span><div class="track"><i style="width:${(r.n / max) * 100}%"></i></div><span>${r.n.toLocaleString()} ${b.unit || ""}</span></div>`).join("")}${b.foot ? `<div class="foot">${fmt(b.foot)}</div>` : ""}</div>`; },
+  code: (b) => `<pre class="code">${b.text}</pre>`,
+};
+
+const WIRE = {
+  calc: (b, el) => {
+    const paint = () => {
+      const v = {};
+      el.querySelectorAll("[data-i]").forEach((i) => { v[i.dataset.i] = +i.value; });
+      b.inputs.forEach((i) => { el.querySelector(`[data-o="${i.id}"]`).textContent = (i.pre || "") + v[i.id] + (i.unit || ""); });
+      const r = b.compute(v);
+      el.querySelector("[data-outs]").innerHTML = r.outs.map((o) => `<div>${o.label}<b>${o.value}</b></div>`).join("");
+      el.querySelector("[data-big]").innerHTML = `<span>${r.big.label}</span><b>${r.big.value}</b>`;
+      const vd = el.querySelector("[data-v]");
+      vd.textContent = r.verdict.text; vd.className = "verdict " + (r.verdict.ok ? "t-ok" : "t-bad");
+    };
+    el.addEventListener("input", paint); paint();
+  },
+  picker: (b, el) => {
+    const show = (i) => {
+      const it = b.items[i];
+      el.querySelectorAll("[data-p]").forEach((x) => x.classList.toggle("on", +x.dataset.p === i));
+      el.querySelector("[data-pick]").innerHTML = `<h3>${it.name}</h3><div class="ask">${fmt(it.ask)}</div><ul>${it.checks.map((c) => `<li>${fmt(c)}</li>`).join("")}</ul>${it.warn ? `<div class="warn">⚠ ${fmt(it.warn)}</div>` : ""}`;
+    };
+    el.addEventListener("click", (e) => { const x = e.target.closest("[data-p]"); if (x) show(+x.dataset.p); }); show(0);
+  },
+  scenario: (b, el) => {
+    const show = (i) => {
+      const o = b.options[i];
+      el.querySelectorAll("[data-s]").forEach((x) => x.classList.toggle("on", +x.dataset.s === i));
+      el.querySelector("[data-outs]").innerHTML = o.outs.map((x) => `<div>${x.label}<b class="t-${x.tone || "mu"}">${x.value}</b></div>`).join("");
+      el.querySelector("[data-note]").innerHTML = fmt(o.note);
+    };
+    el.addEventListener("click", (e) => { const x = e.target.closest("[data-s]"); if (x) show(+x.dataset.s); }); show(0);
+  },
+};
+
+function render() {
+  const L = LESSON;
+  document.getElementById("kicker").textContent = L.kicker;
+  document.getElementById("title").textContent = L.title;
+  document.getElementById("analogy").innerHTML = fmt(L.analogy);
+  document.getElementById("key").innerHTML = fmt(L.key);
+  document.getElementById("legend").innerHTML = Object.values(L.kinds).map((k) => `<span><i style="background:${k.color}"></i>${k.name}</span>`).join("");
+  const nav = document.getElementById("nav");
+  nav.innerHTML = L.sections.map((s, i) => `<a href="#s${i + 1}"><b>${i + 1}</b>${s.nav}</a>`).join("");
+  document.getElementById("secs").innerHTML = L.sections.map((s, i) => {
+    const id = "s" + (i + 1), lab = L.labels[s.label];
+    return `<section id="${id}"><div class="sh"><span class="n">${i + 1}</span><h2>${fmt(s.q)}</h2>${lab ? `<span class="lab" style="--lc:${lab.color}">${lab.name}</span>` : ""}</div>${s.lead ? `<p class="lead">${fmt(s.lead)}</p>` : ""}${BLOCKS[s.block.type](s.block)}${s.after ? `<p class="after">${fmt(s.after)}</p>` : ""}${s.details ? `<details><summary>Exact detail</summary>${s.details}</details>` : ""}${s.source ? `<div class="src">Source: ${s.source}</div>` : ""}</section>`;
+  }).join("");
+  L.sections.forEach((s, i) => { const w = WIRE[s.block.type]; if (w) w(s.block, document.querySelector(`#s${i + 1} .box`)); });
+  const r = L.recall, rc = document.getElementById("recall");
+  rc.innerHTML = `<h2>🧠 Say it back</h2><div>Say the whole run in one breath, then check. Stuck? Open the hints.</div><button data-r="ol">Show hints</button><button data-r=".st">Show the statement</button><ol hidden>${r.hints.map((h) => `<li>${fmt(h)}</li>`).join("")}</ol><div class="st" hidden>${fmt(r.statement)}</div>`;
+  rc.addEventListener("click", (e) => { const b = e.target.closest("[data-r]"); if (b) rc.querySelector(b.dataset.r).hidden = false; });
+  document.getElementById("source").textContent = "Source: " + L.source;
+  const links = [...nav.querySelectorAll("a")];
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    links.forEach((a) => {
+      const on = a.getAttribute("href") === "#" + e.target.id;
+      a.classList.toggle("on", on);
+      if (on) nav.scrollLeft = a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2;
+    });
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("section").forEach((s) => io.observe(s));
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zoom · What happens when you open https://example.com</title>
+<meta name="lesson:form" content="Zoom">
+<meta name="lesson:job" content="Look inside">
+<meta name="lesson:use-for" content="something that looks like one thing from outside but is layers inside; dive in one level at a time">
+<meta name="lesson:concept" content="Opening https://example.com: one arrow, then DNS, TCP, TLS and HTTP, then each one's own messages">
+<meta name="lesson:edit" content="LESSON.actors (the two ends and other parties), LESSON.levels (tree: root has ends + one kid drawn as the arrow; that kid's kids are the layer boxes with name, sub, ms, note; each box's inside is msgs [{from,to,label,short,note}, no to = an event row] or cards [{from,to,title,short,rows:[[key,value]]}]), LESSON.steps ({path:[ids from the root], upto: how many msgs/cards to show, peek: arrow split by time, cap, sub}). Breadcrumb, boxes, insides, timing bars and legend are drawn from that.">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1115;--bg2:#0b0d11;--s1:#151922;--s2:#1b2030;--s3:#222839;--bd:#2a3142;--bd2:#353d52;
+  --tx:#e8eaf0;--tx2:#b4bccd;--mu:#7f889c;
+  --blue:#7aa2f7;--purple:#bb9af7;--green:#9ece6a;--amber:#e0af68;--red:#f7768e;--cyan:#7dcfff;--grey:#8a93a8;
+  --blue-bg:#18233d;--amber-bg:#2c2416;
+  --r:14px;--r2:10px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+code{font-family:var(--mono);font-size:.88em;background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:1px 5px}
+button{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--blue)}
+button.primary{background:var(--blue);color:#0b0d11;border-color:var(--blue);font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+.page{max-width:1180px;margin:0 auto;padding:28px 28px 120px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
+h1.title{font-size:30px;line-height:1.2;margin:6px 0 6px;letter-spacing:-.01em}
+.analogy{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,var(--amber-bg),transparent);border:1px solid #4a3c22;border-radius:var(--r);padding:12px 16px;margin:0 0 20px;color:var(--tx2)}
+.analogy .ico{font-size:26px}
+.analogy b{color:var(--amber)}
+.stage{position:relative;background:var(--bg2);border:1px solid var(--bd);border-radius:18px;padding:22px;overflow:hidden}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:99px;color:#0b0d11;background:var(--c)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.caption{font-size:19px;line-height:1.45;font-weight:600;margin:18px 0 4px;min-height:2.9em}
+.caption em{font-style:normal;color:var(--blue)}
+.caption-sub{color:var(--tx2);margin:0 0 6px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.stepper{position:fixed;left:0;right:0;bottom:0;background:rgba(11,13,17,.92);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:10px 18px;display:flex;gap:12px;align-items:center;justify-content:center;z-index:20}
+.stepper .dots{display:flex;gap:6px}
+.stepper .dots span{width:9px;height:9px;border-radius:50%;background:var(--bd2);cursor:pointer;transition:all .2s}
+.stepper .dots span.on{background:var(--blue);width:22px;border-radius:5px}
+.stepper .dots span.done{background:#3d5594}
+.stepper .count{color:var(--mu);font-size:12.5px;min-width:70px;text-align:center}
+.stepper button{white-space:nowrap}
+.recall{background:repeating-linear-gradient(0deg,transparent 0 27px,#1d2232 27px 28px),var(--s1);border:1px solid var(--bd2);border-left:4px solid var(--amber);border-radius:var(--r);padding:16px 20px;margin-top:22px}
+.recall h3{margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.recall .stmt{font-size:17px;font-weight:600;margin-bottom:8px}
+.recall ol{margin:0;padding-left:20px;color:var(--tx2)}
+.recall details summary{cursor:pointer;color:var(--mu);font-size:13px}
+details.deeper{border:1px solid var(--bd);border-radius:var(--r2);background:var(--s1);margin:10px 0}
+details.deeper>summary{cursor:pointer;padding:9px 12px;color:var(--tx2);list-style:none;font-size:14px}
+details.deeper>summary::before{content:"＋ ";color:var(--blue)}
+details.deeper[open]>summary::before{content:"－ "}
+details.deeper>div{padding:2px 14px 12px;color:var(--tx2)}
+.deeper ul{margin:4px 0 0;padding-left:18px}
+.deeper li{margin:0 0 6px}
+.src{margin-top:22px;font-size:12px;color:var(--mu)}
+
+.analogy{margin-bottom:16px}
+.zgrid .stage{padding:16px 18px}
+.capbox .caption{margin-top:14px;min-height:0}
+@keyframes glowc{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.zgrid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:0 20px;align-items:start}
+.zgrid>.stage,.capbox{grid-column:1}
+.side{grid-column:2;grid-row:1/3}
+.stage .legend{margin:0 0 12px}
+.crumbs{display:flex;align-items:center;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.crumbs button{padding:4px 11px;border-radius:99px;font-size:13px;background:var(--s1);color:var(--tx2)}
+.crumbs button.cur{border-color:var(--blue);color:var(--tx);background:var(--blue-bg);cursor:default}
+.crumbs .sep{color:var(--mu);font-size:13px}
+.crumbs .zx{margin-left:auto;font:600 12.5px var(--mono);color:var(--mu);background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:3px 8px}
+.crumbs .zx b{color:var(--blue)}
+.vp{position:relative;aspect-ratio:2/1;overflow:hidden;border-radius:12px;border:1px solid var(--bd);background:#0c0e13}
+.lv{position:absolute;inset:0;display:flex;flex-direction:column;padding:18px 20px;border-radius:12px}
+.lv.in{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 9%,#0d1017),#0c0e13 75%);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,transparent)}
+.frame{position:absolute;z-index:3;border-radius:12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 7%,transparent);box-shadow:0 0 30px color-mix(in srgb,var(--c) 35%,transparent);pointer-events:none}
+.dots-bg{background-image:radial-gradient(#1c2130 1.1px,transparent 1.2px);background-size:20px 20px}
+[data-id]{cursor:pointer}
+
+.root{justify-content:center;align-items:center;gap:26px}
+.url{border-radius:99px;background:var(--s1);border:1px solid var(--bd2);padding:6px 18px;font:600 14px var(--mono)}
+.ends{display:flex;align-items:center;width:100%;max-width:640px}
+.end{flex:0 0 128px;height:150px;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,var(--s1)),var(--s1));border:1.5px solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.end .ic{font-size:30px;line-height:1.2}
+.end b{font-size:16px}
+.end small{font-size:12.5px;color:var(--mu)}
+.wire{flex:1;position:relative;margin:0 10px;padding:22px 14px;border:2px dashed transparent;border-radius:14px;text-align:center;color:var(--tx2);font-size:14px;animation:ring 1.8s ease-in-out infinite}
+@keyframes ring{0%,100%{border-color:rgba(122,162,247,.12)}50%{border-color:rgba(122,162,247,.55)}}
+.wire .ln{display:block;position:relative;height:3px;margin:10px 4px 0;background:repeating-linear-gradient(90deg,var(--blue) 0 8px,transparent 8px 13px);background-size:13px 3px;animation:slide .8s linear infinite}
+@keyframes slide{to{background-position:13px 0}}
+.wire .ln::before,.wire .ln::after{content:"";position:absolute;top:-6px;border:7.5px solid transparent}
+.wire .ln::before{left:-10px;border-right:11px solid var(--blue);border-left:0}
+.wire .ln::after{right:-10px;border-left:11px solid var(--blue);border-right:0}
+.wire .segs{display:none;gap:3px;margin-top:10px}
+.wire .segs i{height:12px;border-radius:4px;background:var(--c);position:relative;animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+.wire .segs i:nth-child(2){animation-delay:.1s}.wire .segs i:nth-child(3){animation-delay:.2s}.wire .segs i:nth-child(4){animation-delay:.3s}
+.wire .segs em{position:absolute;left:0;right:0;top:16px;font:700 11px var(--mono);font-style:normal;color:var(--c);text-transform:uppercase}
+.peek .wire .ln{display:none}
+.peek .wire .segs{display:flex}
+.total{font-size:14.5px;color:var(--tx2)}
+.total b{color:var(--tx)}
+
+.axis{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:12px;color:var(--mu);letter-spacing:.06em;text-transform:uppercase}
+.axis i{flex:1;height:1px;background:linear-gradient(90deg,var(--bd2),var(--mu))}
+.bxs{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+.bx{display:flex;flex-direction:column;min-height:0;border-radius:14px;background:var(--s1);border:1.5px solid var(--c);padding:12px;transition:box-shadow .2s}
+.bx:hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}
+.bx .pill{align-self:flex-start}
+.bx h4{margin:8px 0 0;font-size:16px;line-height:1.2}
+.bx .cs{font-size:12.5px;color:var(--tx2);line-height:1.3;margin-top:3px}
+.bx .seq{flex:1;margin:10px 0 6px}
+.bx .ms{font-weight:700;font-size:19px;color:var(--c)}
+.bx .note{font-size:12.5px;color:var(--mu);line-height:1.3}
+
+.lh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.lh b{font-size:17px}
+.lh span:last-child{font-size:13px;color:var(--tx2)}
+.seq{--lw:26%;position:relative;display:flex;flex-direction:column;flex:1;min-height:0}
+.seq::before,.seq::after{content:"";position:absolute;top:0;bottom:0;border-left:2px dashed var(--bd2);left:calc(var(--lw)/2)}
+.seq::after{left:auto;right:calc(var(--lw)/2)}
+.lanes{position:relative;z-index:1;display:flex;justify-content:space-between}
+.lane{width:var(--lw);text-align:center;border-radius:10px;padding:5px 4px;background:color-mix(in srgb,var(--c) 14%,var(--s1));border:1.5px solid var(--c)}
+.lane b{display:block;font-size:14.5px}
+.lane small{display:block;font-size:12px;color:var(--mu);line-height:1.2}
+.rows{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:6px 0}
+.m{position:relative;z-index:1;margin:0 calc(var(--lw)/2);text-align:center;transition:opacity .3s}
+.m b{display:block;font-size:16px;line-height:1.25}
+.m span{display:block;font-size:13.5px;color:var(--tx2);line-height:1.3;margin-top:5px}
+.m .ar{display:block;position:relative;height:2.5px;margin:6px 6px 0;background:var(--c)}
+.m .ar::after{content:"";position:absolute;top:-5.5px;border:6.75px solid transparent}
+.m.r .ar::after{right:-9px;border-left:11px solid var(--c);border-right:0}
+.m.l .ar::after{left:-9px;border-right:11px solid var(--c);border-left:0}
+.m.r .ar{transform-origin:left}.m.l .ar{transform-origin:right}
+.m.ev{border:1.5px solid color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 12%,var(--s1));border-radius:12px;padding:8px 12px;margin:0 calc(var(--lw)/2 - 30px)}
+.m.ev b{font-size:15px}
+.m.ev span{margin-top:2px}
+.later{opacity:0;pointer-events:none}
+.new .ar{animation:grow .5s ease-out both;animation-delay:calc(var(--k)*.35s + .25s)}
+.new b{animation:lit 1.2s ease-out both;animation-delay:calc(var(--k)*.35s + .25s)}
+.new.ev,.kv.new{animation:glowc 1.1s ease-out 2,pop .4s ease-out both;animation-delay:calc(var(--k)*.35s + .25s)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes lit{0%{opacity:0;color:var(--c)}40%{opacity:1;color:var(--c)}100%{color:var(--tx)}}
+.seq.small{--lw:20%}
+.seq.small::before,.seq.small::after{border-left-width:1.5px}
+.seq.small .lane{width:auto;background:none;border:0;padding:0;white-space:nowrap}
+.seq.small .lane b{font-size:11px;font-weight:700;color:var(--c)}
+.seq.small .m b{font-size:11.5px;font-weight:500;white-space:nowrap}
+.seq.small .m .ar{height:2px;margin-top:3px}
+.seq.small .m .ar::after{top:-4px;border-width:5px;border-left-width:8px}
+.seq.small .m.l .ar::after{border-left-width:0;border-right-width:8px}
+
+.cg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px;margin-top:6px}
+.kv{display:flex;flex-direction:column;border-radius:14px;background:var(--s1);border:1.5px solid var(--c);padding:16px 20px;transition:opacity .3s}
+.kv .hd{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.kv .hd b{font-size:18px}
+.kv dl{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:space-evenly;gap:9px 16px;margin:0;align-items:baseline}
+.kv dt{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.kv dd{margin:0;font:16px/1.4 var(--mono);color:var(--tx);overflow-wrap:anywhere}
+.kv dd:first-of-type{color:var(--c);font-weight:700}
+
+.side{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px}
+.side h5{margin:0 0 12px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:700}
+.wr{display:grid;grid-template-columns:42px 1fr 34px;align-items:center;gap:8px;margin:0 0 9px;transition:opacity .35s}
+.wr.dim{opacity:.3}
+.wr span{font:600 12px var(--mono);color:var(--tx2)}
+.wr em{font:12px var(--mono);font-style:normal;color:var(--mu);text-align:right}
+.wr .tr{position:relative;height:16px;border-radius:5px;background:#0f1218}
+.wr .tr i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--c);transition:box-shadow .35s}
+.wr.lit .tr i{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent)}
+.wr.lit span{color:var(--tx)}
+.ax{display:flex;justify-content:space-between;margin:0 42px 0 50px;font:11px var(--mono);color:var(--mu)}
+.tot{margin-top:12px;padding-top:10px;border-top:1px solid var(--bd);font-size:13px;color:var(--tx2)}
+.tot b{color:var(--tx)}
+
+@media (max-width:860px){
+  .zgrid{grid-template-columns:minmax(0,1fr)}
+  .side{grid-column:1;grid-row:auto;margin-top:6px}
+}
+@media (max-width:760px){
+  .page{padding:16px 14px 110px}
+  h1.title{font-size:23px}
+  h1.title{font-size:22px}
+  .analogy{padding:8px 12px;font-size:13px;line-height:1.4;margin-bottom:12px}
+  .analogy .ico{font-size:22px}
+  .caption{font-size:17px;min-height:0}
+  .capbox .caption{margin-top:12px}
+  .zgrid .stage{padding:10px;border-radius:14px}
+  .stage .legend{gap:4px 10px;font-size:11.5px;margin-bottom:8px}
+  .crumbs{margin-bottom:8px}
+  .crumbs .zx,.lh span:last-child,.lane small{display:none}
+  .stepper{gap:8px;padding:8px 10px}
+  .stepper .count{min-width:36px}
+  .crumbs button{font-size:12px;padding:3px 9px}
+  .crumbs .zx{font-size:11.5px}
+  .vp{aspect-ratio:auto;height:380px}
+  .lv{padding:12px}
+  .root{gap:20px}
+  .url{font-size:12.5px;padding:5px 12px}
+  .end{flex-basis:88px;height:120px}
+  .end b{font-size:13.5px}
+  .end small{font-size:11.5px}
+  .wire{margin:0 4px;padding:16px 4px;font-size:12.5px}
+  .wire .segs em{display:none}
+  .bxs{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+  .bx{padding:8px 10px}
+  .bx h4{font-size:14px;margin-top:5px}
+  .bx .cs{flex:1;font-size:12px}
+  .bx .seq{display:none}
+  .bx .ms{font-size:16px}
+  .bx .note{font-size:11.5px}
+  .axis{margin-bottom:8px}
+  .lh b{font-size:15.5px}
+  .lane b{font-size:13px}
+  .lane small{font-size:11px}
+  .m b{font-size:14px}
+  .m span{font-size:12px;margin-top:3px}
+  .seq{--lw:32%}
+  .m.ev{margin:0 2%;padding:6px 8px}
+  .crumbs{gap:4px}
+  .crumbs button{padding:3px 8px}
+  .crumbs .ico{display:none}
+  .m.ev b{font-size:13.5px}
+  .cg{grid-template-columns:minmax(0,1fr);align-content:center;gap:10px}
+  .kv{padding:10px 12px}
+  .kv .hd{margin-bottom:8px}
+  .kv .hd b{font-size:15px}
+  .kv dl{gap:5px 10px}
+  .kv dd{font-size:12.5px}
+  .kv dt{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker" id="kicker"></div>
+  <h1 class="title" id="title"></h1>
+  <div class="analogy" id="analogy"></div>
+  <div class="zgrid">
+    <div class="stage">
+      <div class="legend" id="legend"></div>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="vp" id="vp"></div>
+    </div>
+    <div class="capbox"><div class="caption" id="cap"></div><p class="caption-sub" id="sub"></p></div>
+    <aside class="side" id="wf"></aside>
+  </div>
+  <details class="deeper" id="deeper"></details>
+  <div class="recall" id="recall"></div>
+  <div class="src" id="src"></div>
+</div>
+<div class="stepper"><button id="prev">← Back</button><div class="dots" id="dots"></div><span class="count" id="count"></span><button class="primary" id="next">Next →</button></div>
+
+<script>
+const LESSON = {
+  form: 'Zoom',
+  title: 'What happens when you open https://example.com',
+  analogy: { ico: '🔭', lead: 'Like zooming a map:', text: 'country → city → street → your door. Same trip; each zoom shows the parts inside one part.' },
+  actors: {
+    you: { name: 'You', sub: 'browser', color: 'blue', icon: '💻' },
+    server: { name: 'example.com', sub: 'web server', color: 'grey', icon: '🗄️' },
+    resolver: { name: 'DNS resolver', sub: 'ISP or 1.1.1.1', color: 'grey' }
+  },
+  levels: {
+    name: 'Whole trip', ends: ['you', 'server'], label: '🔒 https://example.com', sub: '<b>≈ {total} ms</b> later: the page',
+    kids: [{
+      id: 'arrow', name: 'Inside the arrow', sub: 'one request → one page', color: 'blue', axis: 'time',
+      kids: [
+        { id: 'dns', name: 'DNS lookup', sub: 'name → IP address', color: 'amber', ms: 20, note: '≈ 0 if cached',
+          msgs: [
+            { from: 'you', to: 'resolver', label: 'A? example.com', note: 'what is the IP address of example.com?' },
+            { label: 'Not cached? The resolver asks root → .com → example.com’s name servers', note: 'cached in your browser or OS → no message at all, ≈ 0 ms' },
+            { from: 'resolver', to: 'you', label: 'IP address + TTL', short: 'IP address', note: 'TTL = how long you may cache the answer' }
+          ] },
+        { id: 'tcp', name: 'TCP connect', sub: 'open a reliable pipe', color: 'cyan', ms: 30, note: '1 round trip',
+          msgs: [
+            { from: 'you', to: 'server', label: 'SYN', note: 'can we talk? my bytes start at number x' },
+            { from: 'server', to: 'you', label: 'SYN-ACK', note: 'yes, got x; mine start at y' },
+            { from: 'you', to: 'server', label: 'ACK', note: 'got y. Your first data can ride right behind this' }
+          ] },
+        { id: 'tls', name: 'TLS handshake', sub: 'agree a secret key', color: 'purple', ms: 30, note: '1 round trip (TLS 1.3)',
+          msgs: [
+            { from: 'you', to: 'server', label: 'ClientHello', short: 'hello', note: 'ciphers I support + my key share + “example.com”' },
+            { from: 'server', to: 'you', label: 'ServerHello + certificate', short: 'hello + cert', note: 'its key share + an ID card signed by a CA' },
+            { label: '🔑 Both mix the two key shares → the same secret', note: 'the secret itself never crosses the wire' },
+            { from: 'you', to: 'server', label: '🔒 Finished', short: 'finished', note: 'from here on, every byte is encrypted' }
+          ] },
+        { id: 'http', name: 'HTTP', sub: 'ask for the page', color: 'green', ms: 50, note: '1 round trip + server time',
+          cards: [
+            { from: 'you', to: 'server', title: 'Request', short: 'GET /',
+              rows: [['request line', 'GET / HTTP/1.1'], ['Host', 'example.com'], ['User-Agent', 'Mozilla/5.0 …'], ['Accept', 'text/html']] },
+            { from: 'server', to: 'you', title: 'Response', short: '200 OK + HTML',
+              rows: [['status', 'HTTP/1.1 200 OK'], ['Content-Type', 'text/html'], ['Content-Length', '… bytes'], ['body', '<!doctype html> … <h1>Example Domain</h1>']] }
+          ] }
+      ]
+    }]
+  },
+  timing: { title: 'Time on the wire ≈', foot: '4 round trips of ≈ 30 ms + server time' },
+  steps: [
+    { path: [], cap: 'You type <em>example.com</em> and press Enter. From outside it is <em>one arrow</em>.', sub: 'Tap the arrow, or press Next, to zoom into it.' },
+    { path: ['arrow'], cap: 'Zoom in: the arrow is really <em>4 conversations</em>, one after another.', sub: 'Each waits for the one before it, and each costs about one round trip.' },
+    { path: ['arrow', 'dns'], cap: '<em>DNS</em>: ask a resolver for the IP address of example.com.', sub: 'Cached in the browser or OS: ≈ 0 ms. Not cached: ≈ 1 round trip, more if the resolver must ask around.' },
+    { path: ['arrow', 'tcp'], cap: '<em>TCP</em>: SYN → SYN-ACK → ACK opens a reliable pipe in <em>1 round trip</em>.', sub: 'Bytes now arrive in order and lost ones are re-sent. Nothing is secret yet.' },
+    { path: ['arrow', 'tls'], upto: 2, cap: '<em>TLS 1.3</em>: swap hellos with key shares; the server shows its certificate.', sub: 'Your browser checks that a CA it trusts signed it and that it names example.com.' },
+    { path: ['arrow', 'tls'], cap: 'Both sides mix the key shares into the <em>same secret</em>. Done in <em>1 round trip</em>.', sub: 'A watcher sees both key shares but can’t compute the secret. After Finished, all is encrypted.' },
+    { path: ['arrow', 'http'], upto: 1, cap: 'Inside the encrypted pipe: the <em>HTTP request</em>.', sub: 'The request line says what you want; headers say which site and what you accept.' },
+    { path: ['arrow', 'http'], cap: 'The <em>response</em>: status, headers, then the HTML body.', sub: '200 OK means “here it is”. The browser parses the HTML and paints the page.' },
+    { path: [], peek: true, cap: 'Zoom out: one arrow = <em>DNS → TCP → TLS → HTTP</em>, ≈ 4 round trips.', sub: 'Tap a breadcrumb, the arrow or a box to dive again.' }
+  ],
+  deeper: {
+    summary: 'Exact messages and edge cases',
+    items: [
+      '<b>DNS:</b> browser cache → OS cache → recursive resolver → root → .com → example.com’s name servers. The answer carries a TTL, so repeat visits usually skip all of it.',
+      '<b>TCP:</b> SYN, SYN-ACK, ACK. One round trip before any data can flow; the first data can travel right after the ACK.',
+      '<b>TLS 1.3</b> (RFC 8446): ClientHello {key_share, cipher suites, SNI} → ServerHello {key_share} + encrypted {Certificate, CertificateVerify, Finished} → client Finished. The server derives the secret as soon as it has the ClientHello; the client after the ServerHello. TLS 1.2 needs 2 round trips.',
+      '<b>HTTP:</b> shown as HTTP/1.1 text. Over HTTP/2 or HTTP/3 (picked during TLS via ALPN) the same fields travel as binary frames.',
+      '<b>HTTP/3</b> runs on QUIC over UDP, which folds the TCP and TLS steps into one round trip.',
+      '<b>Timings</b> assume a ≈ 30 ms round trip. A server across an ocean is ≈ 100–200 ms per round trip, so every round trip saved matters.'
+    ]
+  },
+  recall: {
+    stmt: 'Opening https://example.com = DNS (name → IP) → TCP (SYN, SYN-ACK, ACK) → TLS (swap key shares, check the certificate) → HTTP (GET → 200 + HTML); TCP, TLS 1.3 and HTTP cost ≈ 1 round trip each.',
+    hints: [
+      'The browser knows a name. What does it need before it can connect?',
+      'Before any data: a 3-message handshake makes a reliable pipe.',
+      'The hellos carry key shares; the certificate proves who is on the other end.',
+      'Both sides derive the same key; it is never sent.',
+      'Inside the tunnel: request line + headers → status + headers + body.'
+    ]
+  },
+  src: 'Sources: RFC 1034/1035 (DNS), RFC 9293 (TCP), RFC 8446 (TLS 1.3), RFC 9110/9112 (HTTP). Times are ≈ for a ≈ 30 ms round trip.'
+};
+const STEPS = LESSON.steps;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const C = (n) => `var(--${n || 'blue'})`;
+const ROOT = LESSON.levels;
+const nodeAt = (p) => p.reduce((n, id) => n.kids.find((k) => k.id === id), ROOT);
+const LAYERS = [];
+function walk(n) { (n.kids || []).forEach((k) => { if (k.ms != null) LAYERS.push(k); walk(k); }); }
+walk(ROOT);
+let t0 = 0;
+LAYERS.forEach((l) => { l.t0 = t0; t0 += l.ms; });
+const TOTAL = t0;
+
+$('kicker').textContent = LESSON.form;
+$('title').textContent = document.title = LESSON.title;
+$('analogy').innerHTML = `<span class="ico">${LESSON.analogy.ico}</span><div><b>${LESSON.analogy.lead}</b> ${LESSON.analogy.text}</div>`;
+const LEG = {};
+Object.values(LESSON.actors).forEach((a) => { LEG[a.color] = LEG[a.color] ? LEG[a.color] + ' / ' + a.name : a.name; });
+LAYERS.forEach((l) => { LEG[l.color] = l.id.toUpperCase(); });
+$('legend').innerHTML = Object.entries(LEG).map(([c, t]) => `<span><i style="background:${C(c)}"></i>${esc(t)}</span>`).join('');
+$('deeper').innerHTML = `<summary>${LESSON.deeper.summary}</summary><div><ul>${LESSON.deeper.items.map((x) => `<li>${x}</li>`).join('')}</ul></div>`;
+$('recall').innerHTML = `<h3>Recall</h3><div class="stmt">${LESSON.recall.stmt}</div><details><summary>Hints (try it yourself first)</summary><ol>${LESSON.recall.hints.map((h) => `<li>${h}</li>`).join('')}</ol></details>`;
+$('src').innerHTML = LESSON.src;
+$('wf').innerHTML = `<h5>${LESSON.timing.title}</h5>` + LAYERS.map((l) => `<div class="wr" data-id="${l.id}" style="--c:${C(l.color)}"><span>${esc(l.id.toUpperCase())}</span><div class="tr"><i style="left:${l.t0 / TOTAL * 100}%;width:${l.ms / TOTAL * 100}%"></i></div><em>${l.ms}</em></div>`).join('') +
+  `<div class="ax"><span>0</span><span>${TOTAL / 2}</span><span>${TOTAL} ms</span></div><div class="tot">Total <b>≈ ${TOTAL} ms</b> · ${LESSON.timing.foot}</div>`;
+
+function lane(a, small) {
+  const x = LESSON.actors[a];
+  return `<div class="lane" style="--c:${C(x.color)}"><b>${esc(x.name)}</b>${small ? '' : `<small>${esc(x.sub)}</small>`}</div>`;
+}
+function seq(n, small) {
+  const items = n.msgs || n.cards, lanes = [items[0].from, items[0].to];
+  const rows = items.map((m, i) => {
+    const di = small ? '' : ` data-i="${i}"`;
+    if (!m.to) return small ? '' : `<div class="m ev"${di}><b>${esc(m.label)}</b>${m.note ? `<span>${esc(m.note)}</span>` : ''}</div>`;
+    const label = small ? m.short || m.label || m.title : m.label;
+    return `<div class="m ${m.from === lanes[0] ? 'r' : 'l'}"${di}><b>${esc(label)}</b><i class="ar"></i>${!small && m.note ? `<span>${esc(m.note)}</span>` : ''}</div>`;
+  }).join('');
+  return `<div class="seq${small ? ' small' : ''}"><div class="lanes">${lane(lanes[0], small)}${lane(lanes[1], small)}</div><div class="rows">${rows}</div></div>`;
+}
+function cards(n) {
+  return `<div class="cg" style="--n:${n.cards.length}">` + n.cards.map((c, i) => {
+    const f = LESSON.actors[c.from], t = LESSON.actors[c.to];
+    return `<div class="kv" data-i="${i}"><div class="hd"><span class="pill" style="--c:${C(f.color)}">${esc(f.name)} → ${esc(t.name)}</span><b>${esc(c.title)}</b></div><dl>${c.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
+  }).join('') + '</div>';
+}
+function end(a) {
+  return `<div class="end" style="--c:${C(a.color)}"><span class="ic">${a.icon}</span><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></div>`;
+}
+function build(path) {
+  const n = nodeAt(path), el = document.createElement('div');
+  el.className = 'lv';
+  el.style.setProperty('--c', C(n.color));
+  if (n.ends) {
+    const w = n.kids[0], [a, b] = n.ends.map((e) => LESSON.actors[e]);
+    el.classList.add('root', 'dots-bg');
+    el.innerHTML = `<div class="url">${esc(n.label)}</div><div class="ends">${end(a)}<div class="wire" data-id="${w.id}">${esc(w.sub)}<i class="ln"></i><div class="segs">${LAYERS.map((l) => `<i style="flex:${l.ms};--c:${C(l.color)}"><em>${esc(l.id)}</em></i>`).join('')}</div></div>${end(b)}</div><div class="total">${n.sub.replace('{total}', TOTAL)}</div>`;
+  } else if (n.kids) {
+    el.classList.add('in');
+    el.innerHTML = `<div class="axis"><span>${esc(n.axis)}</span><i></i><span>→</span></div><div class="bxs" style="--n:${n.kids.length}">` + n.kids.map((k) =>
+      `<div class="bx" data-id="${k.id}" style="--c:${C(k.color)}"><span class="pill">${esc(k.id)}</span><h4>${esc(k.name)}</h4><div class="cs">${esc(k.sub)}</div>${seq(k, true)}<div class="ms">≈ ${k.ms} ms</div><div class="note">${esc(k.note)}</div></div>`).join('') + '</div>';
+  } else {
+    el.classList.add('in');
+    el.innerHTML = `<div class="lh"><span class="pill">${esc(n.id)}</span><b>${esc(n.name)}</b><span>${esc(n.sub)} · ≈ ${n.ms} ms · ${esc(n.note)}</span></div>` + (n.msgs ? seq(n) : cards(n));
+  }
+  return el;
+}
+function update(el, s, prev) {
+  el.classList.toggle('peek', !!s.peek);
+  const up = s.upto ?? 1e9, was = prev ? prev.upto ?? 1e9 : 0;
+  el.querySelectorAll('[data-i]').forEach((it) => {
+    const k = +it.dataset.i, fresh = k >= was && k < up;
+    it.classList.toggle('later', k >= up);
+    it.classList.toggle('new', fresh);
+    it.style.setProperty('--k', k - was);
+  });
+}
+
+const vp = $('vp');
+const D = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 560;
+let cur = null, curPath = [], tok = 0, anims = [];
+function anim(el, kf, d, delay = 0) {
+  const a = el.animate(kf, { duration: d, delay, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'both' });
+  anims.push(a);
+  return a.finished.catch(() => {});
+}
+function rect(el) {
+  const a = el.getBoundingClientRect(), b = vp.getBoundingClientRect();
+  return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
+}
+async function hop(next, id, inward, d, t, target, s) {
+  const nw = build(next), old = cur, fr = document.createElement('div');
+  if (next.length === target.length) update(nw, s, null);
+  fr.className = 'frame';
+  fr.style.setProperty('--c', C(nodeAt(inward ? next : curPath).color));
+  if (inward) vp.append(fr, nw); else { vp.prepend(nw); vp.append(fr); }
+  const host = inward ? old : nw, box = host.querySelector(`[data-id="${id}"]`);
+  const W = vp.clientWidth, H = vp.clientHeight, r = box ? rect(box) : { x: 0, y: 0, w: W, h: H };
+  const sc = Math.min(4, W / r.w), small = { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' };
+  const big = { left: '0px', top: '0px', width: W + 'px', height: H + 'px' };
+  host.style.transformOrigin = `${r.x + r.w / 2}px ${r.y + r.h / 2}px`;
+  await Promise.all(inward
+    ? [anim(old, [{ transform: 'none', opacity: 1 }, { transform: `scale(${sc})`, opacity: 0 }], d * .7),
+       anim(fr, [{ ...small, opacity: .7 }, { ...big, opacity: 1 }], d),
+       anim(nw, [{ opacity: 0 }, { opacity: 1 }], d * .5, d * .5)]
+    : [anim(old, [{ opacity: 1 }, { opacity: 0 }], d * .4),
+       anim(fr, [{ ...big, opacity: 1 }, { ...small, opacity: 0 }], d),
+       anim(nw, [{ transform: `scale(${sc})`, opacity: 0 }, { transform: 'none', opacity: 1 }], d * .8, d * .2)]);
+  if (t !== tok) return;
+  old.remove();
+  fr.remove();
+  cur = nw;
+  curPath = next;
+}
+async function zoom(path, s, prev) {
+  const t = ++tok;
+  anims.forEach((a) => a.cancel());
+  anims = [];
+  [...vp.children].forEach((c) => c !== cur && c.remove());
+  if (cur && path.join('/') === curPath.join('/')) return update(cur, s, prev && prev.path.join('/') === curPath.join('/') ? prev : null);
+  if (!cur || !D) { if (cur) cur.remove(); cur = build(path); curPath = path; vp.append(cur); return update(cur, s, null); }
+  let k = 0;
+  while (k < path.length && k < curPath.length && path[k] === curPath[k]) k++;
+  const d = curPath.length + path.length - 2 * k > 1 ? D * .65 : D;
+  while (curPath.length > k) { await hop(curPath.slice(0, -1), curPath.at(-1), false, d, t, path, s); if (t !== tok) return; }
+  while (curPath.length < path.length) { await hop(path.slice(0, curPath.length + 1), path[curPath.length], true, d, t, path, s); if (t !== tok) return; }
+}
+
+function crumbs(path) {
+  const names = [ROOT.name, ...path.map((_, k) => nodeAt(path.slice(0, k + 1)).name)];
+  $('crumbs').innerHTML = names.map((nm, k) => `${k ? '<span class="sep">›</span>' : ''}<button data-p="${path.slice(0, k).join('/')}" class="${k === path.length ? 'cur' : ''}">${k ? '' : '<span class="ico">🔍 </span>'}${esc(nm)}</button>`).join('') +
+    `<span class="zx">zoom level <b>${path.length}</b></span>`;
+}
+function timing(path, s) {
+  const lit = LAYERS.filter((l) => path.includes(l.id)).map((l) => l.id);
+  $('wf').querySelectorAll('.wr').forEach((r) => {
+    const on = s.peek || lit.includes(r.dataset.id);
+    r.classList.toggle('lit', !!on);
+    r.classList.toggle('dim', !on && lit.length > 0);
+  });
+}
+let i = -1;
+function go(n) {
+  n = Math.max(0, Math.min(STEPS.length - 1, n));
+  const prev = STEPS[i], s = STEPS[n];
+  i = n;
+  zoom(s.path, s, prev);
+  crumbs(s.path);
+  timing(s.path, s);
+  $('cap').innerHTML = s.cap;
+  $('sub').innerHTML = s.sub || '';
+  $('dots').innerHTML = STEPS.map((_, k) => `<span class="${k === i ? 'on' : k < i ? 'done' : ''}" data-k="${k}"></span>`).join('');
+  $('count').textContent = `${i + 1} / ${STEPS.length}`;
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === STEPS.length - 1;
+  location.hash = i + 1;
+}
+function goPath(p) { const k = STEPS.findIndex((s) => s.path.join('/') === p); if (k >= 0) go(k); }
+$('crumbs').onclick = (e) => { const b = e.target.closest('button'); if (b && !b.classList.contains('cur')) goPath(b.dataset.p); };
+vp.onclick = (e) => { const b = e.target.closest('[data-id]'); if (b) goPath([...curPath, b.dataset.id].join('/')); };
+$('dots').onclick = (e) => { if (e.target.dataset.k) go(+e.target.dataset.k); };
+$('prev').onclick = () => go(i - 1);
+$('next').onclick = () => go(i + 1);
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+go((+location.hash.slice(1) || 1) - 1);
+</script>
+</body>
+</html>

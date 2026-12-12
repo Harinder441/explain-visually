@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latency numbers, if 1 ns were 1 second</title>
+<meta name="lesson:form" content="Scale">
+<meta name="lesson:job" content="Feel it">
+<meta name="lesson:use-for" content="numbers too far apart to feel, rescaled to human size rung by rung">
+<meta name="lesson:concept" content="Latency numbers, if 1 ns were 1 second">
+<meta name="lesson:edit" content="LESSON.rows (label, feel, ico, kind, v = [value] or [low, high] in the real unit), LESSON.kinds (name + colour), LESSON.factor and LESSON.units (real and human [threshold, divisor, unit] lists), LESSON.axis (log10 of the left and right edges), LESSON.modes (toggle labels), LESSON.steps (row lit + cap + sub; all:true = last), LESSON.sowhat, deeper, recall, source">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1115;--bg2:#0b0d11;--s1:#151922;--s2:#1b2030;--s3:#222839;--bd:#2a3142;--bd2:#353d52;
+  --tx:#e8eaf0;--tx2:#b4bccd;--mu:#7f889c;
+  --blue:#7aa2f7;--purple:#bb9af7;--green:#9ece6a;--amber:#e0af68;--red:#f7768e;--cyan:#7dcfff;--pink:#ff9ecd;
+  --blue-bg:#18233d;--purple-bg:#241c3a;--green-bg:#1a2a1c;--amber-bg:#2c2416;--red-bg:#2e1a20;--cyan-bg:#132a33;
+  --r:14px;--r2:10px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--blue)}
+button.primary{background:var(--blue);color:#0b0d11;border-color:var(--blue);font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+
+.page{max-width:1180px;margin:0 auto;padding:28px 28px 120px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);font-weight:600}
+h1.title{font-size:30px;line-height:1.2;margin:6px 0 14px;letter-spacing:-.01em}
+.analogy{display:flex;gap:14px;align-items:center;background:linear-gradient(90deg,var(--amber-bg),transparent);border:1px solid #4a3c22;border-radius:var(--r);padding:12px 16px;margin:0 0 20px;color:var(--tx2)}
+.analogy .ico{font-size:26px}
+.analogy b{color:var(--amber)}
+.stage{position:relative;background:var(--bg2);border:1px solid var(--bd);border-radius:18px;padding:22px;overflow:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--tx2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.caption{font-size:19px;line-height:1.45;font-weight:600;margin:18px 0 4px;min-height:2.9em}
+.caption em{font-style:normal;color:var(--blue)}
+.caption-sub{color:var(--tx2);margin:0 0 6px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.stepper{position:fixed;left:0;right:0;bottom:0;background:rgba(11,13,17,.92);backdrop-filter:blur(8px);border-top:1px solid var(--bd);padding:10px 18px;display:flex;gap:12px;align-items:center;justify-content:center;z-index:20}
+.stepper .dots{display:flex;gap:6px}
+.stepper .dots span{width:9px;height:9px;border-radius:50%;background:var(--bd2);cursor:pointer;transition:all .2s}
+.stepper .dots span.on{background:var(--blue);width:22px;border-radius:5px}
+.stepper .dots span.done{background:#3d5594}
+.stepper .count{color:var(--mu);font-size:12.5px;min-width:70px;text-align:center}
+.recall{background:repeating-linear-gradient(0deg,transparent 0 27px,#1d2232 27px 28px),var(--s1);border:1px solid var(--bd2);border-left:4px solid var(--amber);border-radius:var(--r);padding:16px 20px;margin-top:22px}
+.recall h3{margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.recall .stmt{font-size:17px;font-weight:600;margin:8px 0}
+.recall ol{margin:0;padding-left:20px;color:var(--tx2)}
+.recall details summary{cursor:pointer;color:var(--mu);font-size:13px}
+details.deeper{border:1px solid var(--bd);border-radius:var(--r2);background:var(--s1);margin:10px 0}
+details.deeper>summary{cursor:pointer;padding:9px 12px;color:var(--tx2);list-style:none;font-size:14px}
+details.deeper>summary::before{content:"＋ ";color:var(--blue)}
+details.deeper[open]>summary::before{content:"－ "}
+details.deeper>div{padding:2px 14px 12px;color:var(--tx2)}
+@media (max-width:760px){
+  .page{padding:16px 14px 110px}
+  h1.title{font-size:23px}
+  .caption{font-size:17px}
+  .stage{padding:12px;border-radius:14px}
+}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.mode{display:inline-flex;background:var(--s1);border:1px solid var(--bd);border-radius:99px;padding:3px}
+.mode button{border:0;background:transparent;border-radius:99px;padding:5px 14px;font-size:13px;color:var(--mu)}
+.mode button.on{background:var(--s3);color:var(--tx);box-shadow:inset 0 0 0 1px var(--bd2)}
+.grid{display:grid;grid-template-columns:250px 1fr;column-gap:16px}
+.axis{grid-column:2;position:relative;height:22px;font:11px var(--mono);color:var(--mu)}
+.axis span{position:absolute;top:0;padding-left:3px;white-space:nowrap}
+.rung{display:contents;color:var(--c)}
+.who{display:flex;align-items:center;gap:10px;padding:4px 0;transition:opacity .5s}
+.who .ico{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;border:1.5px solid currentColor;background:var(--s1);font-size:16px}
+.who .nm{font-weight:650;font-size:14px;line-height:1.25;color:var(--tx)}
+.who .feel{font-size:12.5px;color:var(--mu);line-height:1.3}
+.track{position:relative;height:38px;margin:7px 0;border-radius:8px;border:1px solid #1f2533;transition:opacity .5s,box-shadow .3s;background:var(--g),var(--s1)}
+.bar{position:absolute;left:0;bottom:6px;height:10px;border-radius:0 6px 6px 0;width:0;background:var(--c);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.rng{position:absolute;bottom:6px;height:10px;border-radius:0 6px 6px 0;width:0;opacity:.55;transition:width 1s ease 1s;background-image:repeating-linear-gradient(135deg,var(--c) 0 4px,transparent 4px 8px)}
+.end{position:absolute;top:2px;white-space:nowrap;font-size:13.5px;font-weight:700;opacity:0;transition:opacity .4s ease .9s,left 1.2s cubic-bezier(.2,.8,.2,1)}
+.end small{font-weight:500;color:var(--mu);font-size:12px;margin-left:6px}
+.rung.on .end{opacity:1}
+.rung.off .who{opacity:.22}
+.rung.off .track{opacity:.35}
+.rung.lit .track{box-shadow:0 0 0 2px var(--c),0 0 26px -4px var(--c)}
+.rung.lit .ico{box-shadow:0 0 18px -2px var(--c)}
+.sowhat{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed var(--bd2)}
+.sowhat.show{display:flex;animation:pop .5s ease-out}
+.sowhat .lead{font-weight:700;margin-right:6px}
+.chip{color:var(--c);border:1.5px solid currentColor;border-radius:99px;padding:3px 12px;font-weight:650;font-size:13.5px;background:var(--s1)}
+.gt{color:var(--mu);font-weight:700}
+.sowhat .note{color:var(--mu);font-size:12.5px;flex-basis:100%;margin-top:2px}
+.lin{display:grid;grid-template-columns:200px 1fr 64px;gap:10px;align-items:center;font-size:12.5px;margin:4px 0}
+.lin b{height:8px;background:var(--s2);border-radius:4px;overflow:hidden}
+.lin i{display:block;height:100%;min-width:1px;background:var(--c)}
+.lin span:last-child{font-family:var(--mono);text-align:right}
+.src{color:var(--mu);font-size:12px;margin-top:22px}
+@media (max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .stepper{gap:8px;padding:10px}
+  .stepper button{white-space:nowrap;padding:8px 12px}
+  .stepper .count{min-width:36px}
+  .axis{grid-column:1;margin-bottom:2px;font-size:10px}
+  .axis span.odd{display:none}
+  .who{padding:8px 0 0}
+  .track{margin:4px 0}
+  .who .ico{width:30px;height:30px;border-radius:8px;font-size:15px}
+  .end{font-size:12.5px}
+  .lin{grid-template-columns:110px 1fr 52px;gap:6px}
+}
+@media (max-width:760px){
+  .page{padding-bottom:220px}
+  .capbox{position:fixed;left:0;right:0;bottom:57px;z-index:19;background:#0f1219;border-top:1px solid var(--bd);box-shadow:0 -10px 30px rgba(0,0,0,.45);padding:10px 14px 8px}
+  .capbox .caption{font-size:15.5px;margin:0;min-height:0}
+  .capbox .caption-sub{font-size:13.5px;line-height:1.45;margin:3px 0 0}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker" id="kicker"></div>
+  <h1 class="title" id="title"></h1>
+  <div class="analogy"><span class="ico" id="anIco"></span><div id="anText"></div></div>
+  <div class="stage">
+    <div class="top"><div class="mode" role="group"><button id="mReal"></button><button id="mHuman"></button></div><div class="legend" id="legend"></div></div>
+    <div class="grid" id="grid"><div class="axis" id="axis"></div></div>
+    <div class="sowhat" id="sowhat"></div>
+  </div>
+  <div class="capbox"><div class="caption" id="cap"></div>
+  <p class="caption-sub" id="sub"></p></div>
+  <details class="deeper"><summary id="dTitle"></summary><div id="deeper"></div></details>
+  <div class="recall"><h3>Recall</h3><div class="stmt" id="stmt"></div><details><summary>Hints (try first)</summary><ol id="hints"></ol></details></div>
+  <div class="src" id="src"></div>
+</div>
+<div class="stepper"><button id="prev">← Back</button><div class="dots" id="dots"></div><span class="count" id="count"></span><button class="primary" id="next">Next →</button></div>
+
+<script>
+const LESSON = {
+  kicker: 'Scale',
+  title: 'Latency numbers, if 1 ns were 1 second',
+  analogy: { ico: '🍳', lead: 'A kitchen:', text: 'salt on the counter (cache), the pantry (RAM), the corner shop (network), a warehouse across town (disk), a farm overseas (ocean).' },
+  modes: { real: 'Real time', human: 'Human · 1 ns = 1 s' },
+  start: 'human',
+  factor: 1, // human value = real value × factor; rows are in ns, the human ladder is in s
+  units: {
+    real: [[0, 1, 'ns'], [1e3, 1e3, 'µs'], [1e6, 1e6, 'ms'], [1e9, 1e9, 's']],
+    human: [[0, 1, 's'], [60, 60, 'min'], [3600, 3600, 'h'], [86400, 86400, 'days'], [1.21e6, 604800, 'weeks'], [5.2e6, 2.63e6, 'months'], [3.156e7, 3.156e7, 'years']],
+  },
+  axis: [-1, 9],
+  kinds: {
+    cache: { name: 'CPU cache', color: 'cyan' },
+    mem: { name: 'Memory', color: 'blue' },
+    net: { name: 'Network', color: 'purple' },
+    disk: { name: 'Storage', color: 'amber' },
+    wan: { name: 'Cross-ocean', color: 'red' },
+  },
+  rows: [
+    { label: 'L1 cache read', feel: 'a blink', ico: '👁️', kind: 'cache', v: [0.5, 1] },
+    { label: 'Main memory read', feel: 'making a coffee', ico: '☕', kind: 'mem', v: [100] },
+    { label: 'Send 1 KB over 1 Gbps', feel: 'a long film', ico: '🎬', kind: 'net', v: [1e4] },
+    { label: 'SSD random read', feel: 'half a workday → a weekend', ico: '💼', kind: 'disk', v: [1.6e4, 1.5e5] },
+    { label: 'Round trip, same datacenter', feel: 'a week off', ico: '🏖️', kind: 'net', v: [5e5] },
+    { label: 'Spinning-disk seek', feel: 'a month off → a school term', ico: '📅', kind: 'disk', v: [2e6, 1e7] },
+    { label: 'Round trip, CA ↔ Netherlands', feel: 'a university degree', ico: '🎓', kind: 'wan', v: [1.5e8] },
+  ],
+  steps: [
+    { row: 0, cap: 'Rescale: <em>1 ns becomes 1 s</em>. An L1 cache read, ≈0.5–1 ns, becomes <em>a blink</em>.', sub: 'Each grid line to the right is ×10. Flip to "Real time" any time to see the true units.' },
+    { row: 1, cap: 'Main memory: ≈100 ns → <em>≈1.7 minutes</em>. The CPU could make a coffee while it waits.', sub: '≈100× slower than L1. This gap is why CPUs have caches at all.' },
+    { row: 2, cap: 'Push 1 KB onto a 1 Gbps wire: ≈10 µs → <em>≈2.8 hours</em>, a long film.', sub: 'That is just putting the bits on the wire, before any round trip.' },
+    { row: 3, cap: 'SSD random read: ≈16–150 µs → <em>half a workday to a weekend</em>.', sub: 'Striped part = the range: fast NVMe at the left end, older SSDs at the right.' },
+    { row: 4, cap: 'One round trip inside the same datacenter: ≈0.5 ms → <em>≈5.8 days</em>.', sub: 'Every call to Redis, Mongo or another service pays this at least once.' },
+    { row: 5, cap: 'Spinning-disk seek: ≈2–10 ms → <em>≈3 weeks to 4 months</em>.', sub: 'A metal arm physically moves. Databases fight hard to avoid random seeks.' },
+    { row: 6, cap: 'California → Netherlands → back: ≈150 ms → <em>≈4.8 years</em>.', sub: 'Light in fibre needs ≈90 ms for that distance alone. No upgrade beats physics.' },
+    { all: true, cap: 'Each step outward adds ≈1–3 zeros: <em>cache › RAM › network › disk › ocean</em>.', sub: 'Keep hot data close, batch the calls that must cross the network, never chat across an ocean.' },
+  ],
+  sowhat: {
+    lead: 'So what',
+    chain: [['cache', 'cache'], ['mem', 'RAM'], ['net', 'network'], ['disk', 'disk'], ['wan', 'cross-ocean']],
+    note: 'Each step outward adds ≈1–3 zeros. SSD reads sit among the network rungs; a spinning-disk seek is far worse.',
+  },
+  deeper: {
+    title: 'Why a log scale, and the conversion',
+    before: 'The same rows on a linear scale: the ocean round trip fills the bar and the rest nearly vanish.',
+    after: [
+      'Each grid line on the ladder is ×10. At 1 ns = 1 s: 1 µs → ≈17 min · 1 ms → ≈11.6 days · 1 s → ≈32 years.',
+      'Physics floor: California ↔ Netherlands is ≈8,800 km; light in fibre covers ≈200,000 km/s, so the round trip alone is ≈90 ms before any router.',
+    ],
+  },
+  recall: {
+    stmt: 'At 1 ns = 1 s: L1 is a blink, RAM ≈2 min, 1 KB on the wire ≈3 h, SSD read hours to ≈2 days, datacenter round trip ≈6 days, disk seek weeks to ≈4 months, ocean round trip ≈5 years.',
+    hints: [
+      'Two anchors: L1 ≈0.5–1 ns, RAM ≈100 ns.',
+      'Network and SSD live in µs: ≈10 µs for 1 KB, ≈16–150 µs for an SSD read.',
+      'Round trips are ms-ish: same datacenter ≈0.5 ms, disk seek ≈2–10 ms.',
+      'Cross-ocean ≈150 ms is physics, not hardware.',
+      'Convert: 10⁵ s ≈ 1 day, 3×10⁷ s ≈ 1 year.',
+    ],
+  },
+  source: 'Source: Jeff Dean & Peter Norvig, "Latency numbers every programmer should know" (≈2010); L1 1 ns, SSD 16 µs and disk seek 2 ms from Colin Scott\'s updated chart (≈2020). Hardware varies, so every value is ≈.',
+};
+const STEPS = LESSON.steps;
+
+const $ = (id) => document.getElementById(id);
+const L = LESSON, R = L.rows, span = L.axis[1] - L.axis[0];
+const color = (kind) => `var(--${L.kinds[kind].color})`;
+const pos = (v) => (Math.log10(v) - L.axis[0]) / span * 100;
+const num = (x) => (x < 10 ? String(+x.toFixed(1)) : Math.round(x).toLocaleString('en'));
+const unit = (x, mode) => { const u = L.units[mode].filter(([t]) => x >= t).pop(); return [num(x / u[1]), u[2]]; };
+function fmt(v, mode, approx = true) {
+  const [a, b] = v.map((x) => unit(mode === 'human' ? x * L.factor : x, mode));
+  const s = !b ? a.join(' ') : a[1] === b[1] ? `${a[0]}–${b[0]} ${a[1]}` : `${a.join(' ')} – ${b.join(' ')}`;
+  return (approx ? '≈' : '') + s;
+}
+let mode = L.start, i = 0;
+
+document.title = L.title;
+$('kicker').textContent = L.kicker;
+$('title').textContent = L.title;
+$('anIco').textContent = L.analogy.ico;
+$('anText').innerHTML = `<b>${L.analogy.lead}</b> ${L.analogy.text}`;
+$('mReal').textContent = L.modes.real;
+$('mHuman').textContent = L.modes.human;
+$('legend').innerHTML = Object.values(L.kinds).map((k) => `<span><i style="background:var(--${k.color})"></i>${k.name}</span>`).join('');
+$('grid').style.setProperty('--g', `repeating-linear-gradient(90deg,#1a1f2b 0 1px,transparent 1px ${100 / span}%)`);
+$('grid').insertAdjacentHTML('beforeend', R.map((r, j) => `<div class="rung off" id="r${j}" style="--c:${color(r.kind)}">
+  <div class="who"><span class="ico">${r.ico}</span><span><div class="nm">${r.label}</div><div class="feel">${r.feel}</div></span></div>
+  <div class="track"><div class="bar"></div>${r.v[1] ? '<div class="rng"></div>' : ''}<div class="end"></div></div></div>`).join(''));
+$('sowhat').innerHTML = `<span class="lead">${L.sowhat.lead}</span>` + L.sowhat.chain.map(([k, t]) => `<span class="chip" style="--c:${color(k)}">${t}</span>`).join('<span class="gt">›</span>') + `<span class="note">${L.sowhat.note}</span>`;
+const max = Math.max(...R.map((r) => r.v[r.v.length - 1]));
+$('dTitle').textContent = L.deeper.title;
+$('deeper').innerHTML = `<p>${L.deeper.before}</p>` + R.map((r) => { const v = r.v[r.v.length - 1], p = v / max * 100;
+  return `<div class="lin" style="--c:${color(r.kind)}"><span>${r.label}</span><b><i style="width:${p}%"></i></b><span>${p >= 0.1 ? +p.toFixed(1) + '%' : '<0.1%'}</span></div>`; }).join('') + L.deeper.after.map((t) => `<p>${t}</p>`).join('');
+$('stmt').textContent = L.recall.stmt;
+$('hints').innerHTML = L.recall.hints.map((h) => `<li>${h}</li>`).join('');
+$('src').textContent = L.source;
+
+function labels() {
+  const other = mode === 'human' ? 'real' : 'human';
+  $('axis').innerHTML = Array.from({ length: span }, (_, k) => `<span class="${k % 2 ? 'odd' : ''}" style="left:${k / span * 100}%">${fmt([10 ** (L.axis[0] + k)], mode, false)}</span>`).join('');
+  R.forEach((r, j) => { document.querySelector(`#r${j} .end`).innerHTML = `${fmt(r.v, mode)}<small>${mode === 'human' ? '' : '→ '}${fmt(r.v, other)}</small>`; });
+  $('mHuman').classList.toggle('on', mode === 'human');
+  $('mReal').classList.toggle('on', mode === 'real');
+}
+function place(j, on) {
+  const r = R[j], el = $('r' + j), p = pos(r.v[0]), ph = pos(r.v[r.v.length - 1]);
+  el.querySelector('.bar').style.width = on ? p + '%' : '0';
+  const g = el.querySelector('.rng');
+  if (g) { g.style.left = p + '%'; g.style.width = on ? ph - p + '%' : '0'; }
+  const e = el.querySelector('.end'), a = on ? ph : 0;
+  e.style.left = a + '%'; e.style.transform = `translateX(-${a}%)`;
+}
+function go(n) {
+  i = Math.max(0, Math.min(STEPS.length - 1, n));
+  const s = STEPS[i], last = s.all ? R.length - 1 : s.row;
+  R.forEach((_, j) => { const el = $('r' + j), on = j <= last;
+    el.classList.toggle('on', on); el.classList.toggle('off', !on); el.classList.toggle('lit', !s.all && j === s.row); place(j, on); });
+  $('sowhat').classList.toggle('show', !!s.all);
+  $('cap').innerHTML = s.cap;
+  $('sub').innerHTML = s.sub || '';
+  $('dots').innerHTML = STEPS.map((_, k) => `<span data-k="${k}" class="${k === i ? 'on' : k < i ? 'done' : ''}"></span>`).join('');
+  $('count').textContent = `${i + 1} / ${STEPS.length}`;
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === STEPS.length - 1;
+  location.hash = i + 1;
+  if (innerWidth <= 760 && !s.all && i > 0) $('r' + s.row).querySelector('.track').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+$('mHuman').onclick = () => { mode = 'human'; labels(); };
+$('mReal').onclick = () => { mode = 'real'; labels(); };
+$('dots').onclick = (e) => { if (e.target.dataset.k) go(+e.target.dataset.k); };
+$('prev').onclick = () => go(i - 1);
+$('next').onclick = () => go(i + 1);
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+labels();
+requestAnimationFrame(() => go((+location.hash.slice(1) || 1) - 1));
+</script>
+</body>
+</html>
