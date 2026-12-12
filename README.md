@@ -8,7 +8,7 @@ Before you see the page, a headless check renders it on desktop and phone and fa
 
 ![The gallery: 17 forms, filtered by job](docs/gallery.jpg)
 
-**Gallery:** every form as a finished sample lesson, at the project's home page (`learn/index.html`).
+**Gallery:** every form as a finished sample lesson at <https://explain-visually.vercel.app> (built from `learn/index.html`).
 
 ## Install
 
